@@ -6450,9 +6450,8 @@ function galDraw() {
   const fs = Math.max(11, Math.round(s * 7.5));
   g.textAlign = 'center'; g.textBaseline = 'middle';
   // 내 이름 · 말풍선
-  const f = p.t >= 1 && !GAL.msg ? galFacing() : null;
   const headY = sy(ppy + GT - 30 * (GAL.cf || 1));
-  if (!f && !GAL.msg) {
+  if (!GAL.msg) {
     g.font = `${fs}px MapleB, Jua, sans-serif`;
     const nx = sx(ppx + GT / 2), ny = headY - fs * 0.6;
     const nw = g.measureText(GAL.name).width + 12;
@@ -6474,12 +6473,7 @@ function galDraw() {
   if (GAL.bubble && now - GAL.bubble.at < 6500) galBubble(g, GAL.bubble.text, sx(ppx + GT / 2), headY - fs * 1.4, fs);
   if (GAL.balloon2) galDrawBalloon(g, GAL.balloon2.e, GAL.balloon2.at, sx(ppx + GT / 2), headY - fs * 1.3, fs);
   GNET.others.forEach(o => { if (!o.balloon2) return; const k2 = o.t < 1 ? o.t : 1, ox = (o.fx + (o.tx - o.fx) * k2) * GT, oy = (o.fy + (o.ty - o.fy) * k2) * GT; galDrawBalloon(g, o.balloon2.e, o.balloon2.at, sx(ox + GT / 2), sy(oy + GT - 30 * (GAL.cf || 1)) - fs * 1.3, fs); });
-  if (f && f.kind !== 'door' && f.kind !== 'npc' && !(GAL.bubble && now - GAL.bubble.at < 6500)) {
-    const bx = sx(ppx + GT) + 8, by = headY - 4;
-    g.fillStyle = '#FFFDF5'; g.strokeStyle = '#2A1B12'; g.lineWidth = 2;
-    g.beginPath(); g.roundRect ? g.roundRect(bx - 12, by - 12, 24, 22, 6) : g.rect(bx - 12, by - 12, 24, 22); g.fill(); g.stroke();
-    g.fillStyle = '#E8342A'; g.font = `${Math.round(fs * 1.1)}px MapleB, Jua, sans-serif`; g.fillText('!', bx, by);
-  }
+  // 바라보는 것 위 느낌표는 띄우지 않아요
   if (GAL.fade > 0) { g.fillStyle = `rgba(0,0,0,${Math.min(1, GAL.fade)})`; g.fillRect(0, 0, GAL.cssW, GAL.cssH); }
 }
 /** 캐릭터 한 명: 40×40 칸, 발끝을 타일 바닥 쪽에 */
