@@ -2972,11 +2972,9 @@ async function boot() {
     return;
   }
   if (!DB.get('settings', 'config')) { try { await DB.set('settings', 'config', DEFAULT_SETTINGS); } catch (e) { console.warn(e); } }
-  try {
-    const s = JSON.parse(LS.getItem('a52_session') || 'null');
-    if (s?.admin) await enterAs(null, true, true);
-    else if (s?.uid && DB.get('users', s.uid)) await enterAs(DB.get('users', s.uid), false, true);
-  } catch (e) {}
+  // 언제나 메인(입장) 화면부터 시작해요
+  LS.removeItem('a52_session');
+  if (location.hash) history.replaceState(null, '', location.pathname + location.search);
   DB.onChange(onData);
   window.addEventListener('hashchange', () => renderAll());
   setInterval(tick, 1000);
@@ -2989,7 +2987,7 @@ async function boot() {
 async function enterAs(user, admin, silent = false) {
   App.isAdmin = admin;
   App.user = admin ? { id: 'admin', name: '선생님', role: 'admin' } : user;
-  LS.setItem('a52_session', JSON.stringify(admin ? { admin: true } : { uid: user.id }));
+  if (location.hash) history.replaceState(null, '', location.pathname + location.search);   // 들어오면 언제나 처음 화면부터
   App._txSeen = null; App._bidSeen = null;
   App.ui = freshUI();
   if (DB.mode === 'firebase') await DB.watch('printQueue', admin ? null : ['ownerUid', user.id]);
@@ -5800,6 +5798,8 @@ function galRoom(idx, arts) {
   for (let j = 1; j < k; j++) { const cx = 1 + j * T.seg; put(j % 2 ? 'vaseR' : 'vaseL', (cx - 1) * GT - 6, j % 2 ? 138 : 132, j % 2 ? 206 : 207, [[cx - 1, 11], [cx, 11], [cx - 1, 12], [cx, 12]], { act: 'vase' }); }
   put('vaseR', (W - 3) * GT - 4, 138, 206, [[W - 3, 11], [W - 2, 11], [W - 3, 12], [W - 2, 12]], { act: 'vase' });
   const npc = { ...T.npc, dir: 'down' }; solid[npc.y][npc.x] = true;
+  // 큐레이터 둘레 한 칸은 못 들어가요 — 너무 붙어서 얼굴이 겹치지 않게, 두 칸 떨어져서 말 걸어요
+  for (let yy = npc.y - 1; yy <= npc.y + 1; yy++) for (let xx = npc.x - 1; xx <= npc.x + 1; xx++) if (solid[yy]?.[xx] === false) solid[yy][xx] = true;
   const total = k * GPER;   // 그림이 자리보다 적으면 홀 전체에 고르게 띄워 걸기
   const spots = arts.map((art, i) => { const j = arts.length >= total ? i : Math.floor(i * total / arts.length); return { art, cx: Math.floor(j / GPER) * T.seg * GT + T.slots[j % GPER], idx: i }; });
   return { W, H, k, idx: 0, n: 1, solid, deco, npc, spots, start: { x: 7, y: 12 } };
@@ -6056,7 +6056,7 @@ function galFacing() {
     M.spots.forEach(s => { const d = Math.abs(p.x * GT + GT / 2 - s.cx); if (d < bd) { bd = d; best = s; } });
     if (best && bd <= 20) return { kind: 'art', s: best };
   }
-  if (M.npc && fx === M.npc.x && fy === M.npc.y) return { kind: 'npc' };
+  if (M.npc && ((fx === M.npc.x && fy === M.npc.y) || (fx + dx === M.npc.x && fy + dy === M.npc.y))) return { kind: 'npc' };
   for (const o of GNET.others.values()) if (o.t >= 1 && o.x === fx && o.y === fy) return { kind: 'friend', o };
   const d = M.deco.find(d => d.cells.some(([cx, cy]) => cx === fx && cy === fy));
   if (d) return { kind: d.act, d };
@@ -6286,7 +6286,12 @@ function galPointer(e) {
   const s = M.spots.find(s => { const a = galArtRect(s); return wx >= a.x - 6 && wx <= a.x + a.w + 6 && wy >= 30 && wy <= 96; });
   const d = !s && M.deco.find(d => { const im = gImg(d.k); return im && wx >= d.x + 6 && wx <= d.x + im.width - 6 && wy >= d.y + 8 && wy <= d.foot + 4; });
   if (s) { goal = [Math.floor(s.cx / GT) - (s.cx % GT === 0 ? 1 : 0), 5]; after = () => { GAL.p.dir = 'up'; galShowArt(s); }; }
-  else if (M.npc && tx === M.npc.x && (ty === M.npc.y || ty === M.npc.y - 1)) { goal = [M.npc.x, M.npc.y - 1]; after = () => { GAL.p.dir = 'down'; galCurator(); }; }
+  else if (M.npc && Math.abs(tx - M.npc.x) <= 0 && (ty === M.npc.y || ty === M.npc.y - 1)) {   // 큐레이터: 두 칸 떨어진 자리 중 가까운 곳
+    const n = M.npc, spots = [[n.x - 2, n.y, 'right'], [n.x + 2, n.y, 'left'], [n.x, n.y - 2, 'down'], [n.x, n.y + 2, 'up']].filter(([x, y]) => galFree(x, y));
+    let best = null;
+    spots.forEach(([x, y, dir]) => { const pp = galBfs([GAL.p.x, GAL.p.y], [x, y]); if (pp && (!best || pp.length < best.p.length)) best = { p: pp, x, y, dir }; });
+    if (best) { goal = [best.x, best.y]; after = () => { GAL.p.dir = best.dir; galCurator(); }; }
+  }
   else if (d) {   // 소파·화병: 바로 앞(아래) 칸으로 가서 위를 보고
     const front = d.cells.map(([cx, cy]) => [cx, cy + 1]).filter(([cx, cy]) => galFree(cx, cy)).sort((a, b) => Math.abs(a[0] * GT + 8 - wx) - Math.abs(b[0] * GT + 8 - wx))[0];
     if (front) { goal = front; after = () => { GAL.p.dir = 'up'; galAct(); }; }
