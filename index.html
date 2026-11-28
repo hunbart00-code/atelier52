@@ -131,7 +131,7 @@ main{max-width:1320px;margin:0 auto;padding:26px 22px 80px}
 .frame.f-gold{padding:11px;border:0;background:linear-gradient(135deg,#a8823a,#ecd696 25%,#c5a059 50%,#f3e2ad 70%,#a8823a);box-shadow:inset 0 0 0 1px rgba(90,60,10,.4),inset 0 0 0 4px rgba(255,255,255,.18),0 10px 24px rgba(120,90,30,.25)}
 .frame.f-wood .mat,.frame.f-black .mat,.frame.f-gold .mat{box-shadow:inset 0 2px 5px rgba(0,0,0,.18)}
 .art{position:relative;overflow:hidden;background:#f3f1ec}
-.art.r11{aspect-ratio:1/1}.art.r34{aspect-ratio:3/4}
+.art.r11{aspect-ratio:1/1}.art.r34{aspect-ratio:3/4}.art.r43{aspect-ratio:4/3}
 .art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
 .wm{position:absolute;inset:-40%;display:flex;flex-direction:column;justify-content:center;gap:28px;transform:rotate(-30deg);pointer-events:none;opacity:.5}
 .wm span{display:block;white-space:nowrap;text-align:center;font-family:var(--serif);font-weight:700;letter-spacing:.12em;color:rgba(255,255,255,.75);text-shadow:0 0 2px rgba(0,0,0,.45);font-size:13px}
@@ -226,7 +226,7 @@ main{max-width:1320px;margin:0 auto;padding:26px 22px 80px}
 .make{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:128px;height:110px;border:1px solid var(--line);background:#fff;border-radius:12px;cursor:pointer;font-weight:700;font-size:13.5px;transition:border-color .15s,transform .1s}
 .make:hover{border-color:var(--ink);transform:translateY(-2px)}
 .make .shape{border:2px solid var(--ink);background:#faf8f3}
-.make .s11{width:34px;height:34px}.make .s34{width:30px;height:40px}
+.make .s11{width:34px;height:34px}.make .s34{width:30px;height:40px}.make .s43{width:40px;height:30px}
 .make .ico{font-size:26px;line-height:1}
 .make.locked{opacity:.5}
 .works{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:22px}
@@ -2171,7 +2171,18 @@ const GOODS = {
   postcard: { name: '미니 엽서', short: '엽서', grid: '2×2', per: 4 },
 };
 const TX_TYPE = { market: '예전 그림 사기', auction: '예전 경매', commission: '그림 주문', print: '굿즈 인쇄' };
-const ratioLabel = r => (r === '1:1' ? '정사각형' : '세로');
+const ratioLabel = r => (r === '1:1' ? '정사각형' : r === '4:3' ? '가로' : '세로');
+const arCls = r => (r === '1:1' ? 'r11' : r === '4:3' ? 'r43' : 'r34');
+const arWH = r => (r === '1:1' ? [1, 1] : r === '4:3' ? [4, 3] : [3, 4]);
+/** 학생 비밀번호는 그대로 저장하지 않고 섞어서 저장해요 */
+function pinHash(id, p) {
+  const str = 'a52:' + id + ':' + p; let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+  for (let i = 0; i < str.length; i++) { const c = str.charCodeAt(i); h1 = Math.imul(h1 ^ c, 2654435761); h2 = Math.imul(h2 ^ c, 1597334677); }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return 'h1:' + (h2 >>> 0).toString(36) + (h1 >>> 0).toString(36);
+}
+const pinOk = (u, p) => !!u && !!u.pin && (u.pin === p || u.pin === pinHash(u.id, p));
 const rankBadge = (u, short = false) => {
   const r = u?.rank || rankOf(u?.soldCount || 0);
   return `<span class="rank r${r}">${typeof medalImg === 'function' ? medalImg(r, 16) : ''}Lv.${r}${short ? '' : ' ' + RANKS[r].name}</span>`;
@@ -3194,18 +3205,39 @@ function renderLogin(root) {
   setTimeout(() => $('#nameIn', root)?.focus(), 50);
   root.onclick = async e => {
     const b = e.target.closest('[data-uid]');
-    if (b) { const u = DB.get('users', b.dataset.uid); if (u) { await enterAs(u, false); renderAll(); } return; }
+    if (b) { const u = DB.get('users', b.dataset.uid); if (u && await studentPin(u)) { await enterAs(DB.get('users', u.id) || u, false); renderAll(); } return; }
     if (e.target.closest('#teacherBtn')) {
       const set = S();
-      if (set.adminPinOn && set.adminPin) {
-        const ok = await pinPrompt({ title: '선생님 입장', sub: '선생님 비밀번호 4자리', check: async p => p === S().adminPin || '비밀번호가 달라요' });
+      if (!set.adminPin) {
+        const p = await newPin('선생님');
+        if (!p) return;
+        await DB.update('settings', 'config', { adminPin: p, adminPinOn: true });
+      } else if (set.adminPinOn) {
+        const ok = await pinPrompt({ title: '선생님', check: async p => p === S().adminPin || '틀렸어요' });
         if (!ok) return;
       }
       await enterAs(null, true); App.ui.of.tab = 'settle'; location.hash = 'office'; renderAll();
     }
   };
 }
-/** 이름만으로 입장 — 처음이면 자동으로 작가 등록 */
+/** 새 비밀번호: 두 번 눌러 맞으면 정해져요 */
+async function newPin(title) {
+  const a = await pinPrompt({ title, sub: '새 비밀번호', check: async () => true });
+  if (!a) return null;
+  const b = await pinPrompt({ title, sub: '한 번 더', check: async p => p === a || '달라요' });
+  return b || null;
+}
+/** 학생 비밀번호 확인 — 아직 없으면(처음·초기화) 새로 정해요 */
+async function studentPin(u) {
+  if (!u.pin) {
+    const p = await newPin(u.name);
+    if (!p) return false;
+    await DB.update('users', u.id, { pin: pinHash(u.id, p) });
+    return true;
+  }
+  return !!(await pinPrompt({ title: u.name, check: async p => pinOk(DB.get('users', u.id) || u, p) || '틀렸어요' }));
+}
+/** 이름으로 입장 — 처음이면 비밀번호를 정하고 작가 등록 */
 async function enterByName(raw) {
   const name = String(raw || '').replace(/\s+/g, ' ').trim().slice(0, 12);
   if (!name) { toast('이름을 써 주세요', 'err'); $('#nameIn')?.focus(); return; }
@@ -3213,10 +3245,12 @@ async function enterByName(raw) {
   try {
     if (!u) {
       const id = uid('u_');
-      await DB.set('users', id, { name, number: null, pin: '', role: 'student', soldCount: 0, rank: 1, signatureDataUrl: '', createdAt: now() });
+      const p = await newPin(name);
+      if (!p) return;
+      await DB.set('users', id, { name, number: null, pin: pinHash(id, p), role: 'student', soldCount: 0, rank: 1, signatureDataUrl: '', createdAt: now() });
       u = DB.get('users', id) || { id, name, soldCount: 0, rank: 1 };
-    }
-    await enterAs(u, false);
+    } else if (!(await studentPin(u))) return;
+    await enterAs(DB.get('users', u.id) || u, false);
     renderAll();
   } catch (e) { handleErr(e); }
 }
@@ -3227,7 +3261,7 @@ function framedArt(a, { wm = true, big = false, frame } = {}) {
   const author = DB.get('users', a.authorId);
   const rk = author?.rank || rankOf(author?.soldCount || 0);
   const fs = frame || a.frameStyle || 'white';
-  const r = a.aspectRatio === '1:1' ? 'r11' : 'r34';
+  const r = arCls(a.aspectRatio);
   const name = a.authorName || author?.name || '';
   return `<div class="frame f-${fs}"><div class="mat"><div class="art ${r}">
     <img src="${imgSrc(a.imageDataUrl)}" alt="" draggable="false" loading="lazy">
@@ -3313,7 +3347,7 @@ const ICON = {
 const TOOL_NAMES = { pen: '펜', marker: '마커', eraser: '지우개', fill: '페인트통', picker: '스포이드' };
 const ST = { el: null };
 
-function aspectDims(a) { return a === '1:1' ? [800, 800] : [750, 1000]; }
+function aspectDims(a) { return a === '1:1' ? [800, 800] : a === '4:3' ? [1000, 750] : [750, 1000]; }
 
 /** opts: {aspect, artId, commId, title, layersData, strokes, bgImage(dataURL), bgCanvas} */
 async function openStudio(opts) {
@@ -3339,7 +3373,7 @@ async function openStudio(opts) {
   el.innerHTML = `
   <div class="studio-top">
     <span class="brandmini">ATELIER <b class="gold">52</b></span>
-    <span class="badge line">${aspect === '1:1' ? '정사각형' : '세로'} 그림</span>
+    <span class="badge line">${ratioLabel(aspect)} 그림</span>
     ${comm ? `<span class="badge gold">주문 그림 그리는 중 · ${esc(comm.title)}</span>` : `<input class="input" id="stTitle" placeholder="그림 제목 쓰기" maxlength="30" value="${esc(opts.title || '')}">`}
     <span class="spacer"></span>
     <span class="hint" id="stInfo"></span>
@@ -3837,6 +3871,7 @@ function renderAtelier(v) {
       </div>
     </div>
     <div class="make-btns">
+      <button class="make" data-new="4:3"><span class="shape s43"></span>가로 그림 그리기</button>
       <button class="make" data-new="3:4"><span class="shape s34"></span>세로 그림 그리기<small class="muted">포토카드·엽서에 딱</small></button>
       <button class="make" data-new="1:1"><span class="shape s11"></span>정사각형 그리기<small class="muted">스티커에 딱</small></button>
       <button class="make" id="uploadBtn"><span class="ico">📁</span>그림 파일 올리기<small class="muted">다른 앱에서 그린 그림</small></button>
@@ -3861,7 +3896,7 @@ function renderAtelier(v) {
     body.innerHTML = coll.length ? `<div class="works">${coll.map(({ tx, art }) => {
       const reqs = prints.filter(p => p.txRef === tx.id);
       return `<div class="work">
-        ${art ? `<div class="art ${art.aspectRatio === '1:1' ? 'r11' : 'r34'}"><img src="${imgSrc(art.imageDataUrl)}" alt="" draggable="false" loading="lazy"></div>` : '<div class="art r34"></div>'}
+        ${art ? `<div class="art ${arCls(art.aspectRatio)}"><img src="${imgSrc(art.imageDataUrl)}" alt="" draggable="false" loading="lazy"></div>` : '<div class="art r34"></div>'}
         <div class="body"><div class="title">&lt;${esc(tx.artTitle)}&gt;</div>
           <div class="hint">${esc(art?.authorName || tx.toName)} 그림 · ${TX_TYPE[tx.type]}</div>
           <div class="badge gold wrap" style="align-self:flex-start">${art?.saleType === 'edition' ? `${tx.editionNo || 1}번째로 산 그림` : '세상에 하나뿐인 그림'} · 주인 ${esc(u.name)}</div>
@@ -3884,7 +3919,7 @@ function renderAtelier(v) {
     const tab = t.closest('[data-tab]'); if (tab) { ui.tab = tab.dataset.tab; renderPage(); return; }
     const sub = t.closest('[data-sub]'); if (sub) { ui.sub = sub.dataset.sub; renderPage(); return; }
     const nw = t.closest('[data-new]'); if (nw) { openStudio({ aspect: nw.dataset.new }); return; }
-    if (t.closest('#uploadBtn')) { openUpload({ aspect: '3:4' }); return; }
+    if (t.closest('#uploadBtn')) { openUpload({ aspect: '4:3' }); return; }
     if (t.closest('#signBtn')) { if (rk < 2) toast('작가 서명은 Lv.2 신진 작가부터 등록할 수 있어요 (판매 3건)', 'err'); else openSignaturePad(); return; }
     const act = t.closest('[data-act]');
     if (act) { workAction(act.dataset.act, act.dataset.id); return; }
@@ -3918,7 +3953,7 @@ function workCard(a) {
       : `<span class="status red row" style="gap:6px"><i class="reddot"></i>${a.saleType === 'commission' ? '주문받아 그린 그림' : '팔렸어요'} · 주인 ${esc(a.ownerName || '')}</span>`;
     acts = a.saleType === 'commission' ? '' : view;
   }
-  return `<div class="work"><div class="art ${a.aspectRatio === '1:1' ? 'r11' : 'r34'}"><img src="${imgSrc(a.imageDataUrl)}" alt="" draggable="false" loading="lazy"></div>
+  return `<div class="work"><div class="art ${arCls(a.aspectRatio)}"><img src="${imgSrc(a.imageDataUrl)}" alt="" draggable="false" loading="lazy"></div>
     <div class="body"><div class="title">&lt;${esc(a.title)}&gt;</div>${status}<div class="acts">${acts}</div></div></div>`;
 }
 async function workAction(act, id) {
@@ -3974,11 +4009,12 @@ async function openUpload(opts = {}) {
   let img;
   try { img = await loadImage(url); } catch (e) { handleErr(e); return; }
   const fixed = !!opts.commId;
-  const st = { aspect: opts.aspect || '3:4', zoom: 1, ox: 0, oy: 0, vw: 0, vh: 0 };
+  const st = { aspect: opts.aspect || '4:3', zoom: 1, ox: 0, oy: 0, vw: 0, vh: 0 };
   const layout = () => {
-    st.vw = Math.min(380, window.innerWidth - 80);
-    st.vh = st.aspect === '1:1' ? st.vw : Math.round(st.vw * 4 / 3);
-    if (st.vh > window.innerHeight - 330) { st.vh = Math.max(220, window.innerHeight - 330); st.vw = st.aspect === '1:1' ? st.vh : Math.round(st.vh * 3 / 4); }
+    const [aw, ah] = arWH(st.aspect);
+    st.vw = Math.min(aw > ah ? 460 : 380, window.innerWidth - 80);
+    st.vh = Math.round(st.vw * ah / aw);
+    if (st.vh > window.innerHeight - 330) { st.vh = Math.max(220, window.innerHeight - 330); st.vw = Math.round(st.vh * aw / ah); }
     st.base = Math.max(st.vw / img.naturalWidth, st.vh / img.naturalHeight);
     st.zoom = 1;
     st.ox = (st.vw - img.naturalWidth * st.base) / 2; st.oy = (st.vh - img.naturalHeight * st.base) / 2;
@@ -4005,7 +4041,7 @@ async function openUpload(opts = {}) {
     title: comm ? '주문 그림 내기 — 그림 위치 맞추기' : '그림 파일 올리기 — 위치 맞추기', cls: 'mid',
     render(m) {
       m.body.innerHTML = `
-        ${fixed ? `<div class="hint" style="margin-bottom:10px">주문한 모양(${st.aspect === '1:1' ? '정사각형' : '세로'})에 맞춰 잘라요.</div>` : `<div class="row" style="justify-content:center;margin-bottom:12px"><div class="seg" id="cropSeg"><button data-a="3:4" class="${st.aspect === '3:4' ? 'on' : ''}">세로</button><button data-a="1:1" class="${st.aspect === '1:1' ? 'on' : ''}">정사각형</button></div></div>`}
+        ${fixed ? `<div class="hint" style="margin-bottom:10px">주문한 모양(${ratioLabel(st.aspect)})에 맞춰 잘라요.</div>` : `<div class="row" style="justify-content:center;margin-bottom:12px"><div class="seg" id="cropSeg"><button data-a="4:3" class="${st.aspect === '4:3' ? 'on' : ''}">가로</button><button data-a="3:4" class="${st.aspect === '3:4' ? 'on' : ''}">세로</button><button data-a="1:1" class="${st.aspect === '1:1' ? 'on' : ''}">정사각형</button></div></div>`}
         <div class="cropbox" style="width:${st.vw}px;height:${st.vh}px"><img src="${url}" alt=""><div class="grid"></div></div>
         <div style="max-width:${st.vw}px;margin:12px auto 0"><div class="row" style="flex-wrap:nowrap"><span class="hint">작게</span><input type="range" id="cropZoom" min="100" max="400" value="${Math.round(st.zoom * 100)}"><span class="hint">크게</span></div>
         <div class="hint" style="text-align:center">그림을 손가락이나 마우스로 끌어서 위치를 맞춰요</div></div>
@@ -4560,7 +4596,7 @@ function renderCommission(v) {
 
 function openNewCommission() {
   const set = S();
-  const st = { aspect: '3:4', dur: '3d' };
+  const st = { aspect: '4:3', dur: '3d' };
   modal({
     title: '그림 주문 올리기', cls: 'mid',
     render(m) {
@@ -4568,7 +4604,7 @@ function openNewCommission() {
         <div class="field"><label for="cmTitle">어떤 그림을 원해요?</label><input class="input" id="cmTitle" maxlength="40" placeholder="예: 우주복 입은 우리 집 고양이"></div>
         <div class="field"><label for="cmDesc">더 자세히 (색깔, 배경 등)</label><textarea class="input" id="cmDesc" maxlength="200" placeholder="예: 배경은 보라색 은하수였으면 좋겠어요"></textarea></div>
         <div class="row" style="align-items:flex-start">
-          <div class="field"><label>그림 모양</label><div class="seg" id="cmAsp"><button data-a="3:4" class="${st.aspect === '3:4' ? 'on' : ''}">세로</button><button data-a="1:1" class="${st.aspect === '1:1' ? 'on' : ''}">정사각형</button></div></div>
+          <div class="field"><label>그림 모양</label><div class="seg" id="cmAsp"><button data-a="4:3" class="${st.aspect === '4:3' ? 'on' : ''}">가로</button><button data-a="3:4" class="${st.aspect === '3:4' ? 'on' : ''}">세로</button><button data-a="1:1" class="${st.aspect === '1:1' ? 'on' : ''}">정사각형</button></div></div>
           <div class="field" style="flex:1"><label for="cmReward">그려 준 친구에게 줄 수페</label><input class="input" id="cmReward" type="number" min="${set.minPrice}" max="${set.maxPrice}" value="${Math.max(set.minPrice, Math.min(500, set.maxPrice))}"></div>
           <div class="field" style="flex:1"><label for="cmDur">언제까지 받을까요?</label><select class="input" id="cmDur">${[['1d', '내일 이 시간'], ['3d', '3일 뒤'], ['7d', '7일 뒤'], ['custom', '직접 정하기']].map(([k, n]) => `<option value="${k}" ${st.dur === k ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
         </div>
@@ -4614,7 +4650,7 @@ function openCommDetail(cid) {
       const canSubmit = !App.isAdmin && !isReq && c.status === 'open' && now() < c.deadline;
       const settled = c.status === 'closed';
       m.body.innerHTML = `
-        <div class="row"><span class="badge ${s.cls}">${s.label}</span><span class="badge line">${c.aspectRatio === '1:1' ? '정사각형' : '세로'} 그림</span></div>
+        <div class="row"><span class="badge ${s.cls}">${s.label}</span><span class="badge line">${ratioLabel(c.aspectRatio)} 그림</span></div>
         <h2 class="serif" style="margin:10px 0 4px;font-size:26px">${esc(c.title)}</h2>
         <div class="hint">주문한 사람 <b>${esc(c.requesterName)}</b> · 마감 ${fmtDate(c.deadline)} ${s.key === 'open' ? `(<span data-cd="${c.deadline}">${timeLeft(c.deadline)}</span>)` : ''}</div>
         <div class="row" style="margin:14px 0;align-items:stretch">
@@ -4630,7 +4666,7 @@ function openCommDetail(cid) {
           const win = c.winnerSubId === x.subId;
           const clean = x.artistId === id || (settled && isReq);
           return `<div class="sub ${win ? 'win' : ''}">
-            <div class="art ${c.aspectRatio === '1:1' ? 'r11' : 'r34'}">${img ? `<img src="${imgSrc(img.imageDataUrl)}" alt="" draggable="false">` : ''}${clean ? '' : watermark(x.artistName)}</div>
+            <div class="art ${arCls(c.aspectRatio)}">${img ? `<img src="${imgSrc(img.imageDataUrl)}" alt="" draggable="false">` : ''}${clean ? '' : watermark(x.artistName)}</div>
             <div class="body"><div class="row"><b>${esc(x.artistName)}</b>${win ? '<span class="badge gold">뽑혔어요</span>' : ''}${x.artistId === id ? '<span class="badge">내 그림</span>' : ''}</div>
               <span class="hint">${fmtDate(x.createdAt)}</span>
               ${isReq && c.status === 'open' ? `<button class="btn sm primary" data-adopt="${x.subId}">👍 이 그림으로 고르기</button>` : ''}
@@ -5017,7 +5053,7 @@ function renderSettings(body) {
     <div class="card" style="grid-column:1/-1"><h3>작가(학생) 목록 <span class="hint">${users.length}명 · 학생이 처음 이름을 쓰고 들어오면 자동으로 생겨요</span></h3>
       ${users.length ? `<div style="overflow-x:auto"><table class="tbl"><thead><tr><th>이름</th><th>등급</th><th class="num">판매·채택</th><th>서명</th><th></th></tr></thead><tbody>
       ${users.map(u => `<tr><td><b>${esc(u.name)}</b></td><td>${rankBadge(u)}</td><td class="num">${u.soldCount || 0}건</td><td>${u.signatureDataUrl ? `<img src="${imgSrc(u.signatureDataUrl)}" style="height:22px">` : ''}</td>
-        <td class="num nowrap"><button class="btn sm" data-uedit="${u.id}">수정</button> <button class="btn sm ghost" data-udel="${u.id}">삭제</button></td></tr>`).join('')}
+        <td class="num nowrap">${u.pin ? `<button class="btn sm" data-pinreset="${u.id}">비번 초기화</button> ` : ''}<button class="btn sm" data-uedit="${u.id}">수정</button> <button class="btn sm ghost" data-udel="${u.id}">삭제</button></td></tr>`).join('')}
       </tbody></table></div>` : '<div class="hint">아직 들어온 학생이 없어요.</div>'}
     </div>
     <div class="card"><h3>경제 설정</h3>
@@ -5252,7 +5288,7 @@ function renderHome(v) {
       <div class="mcard big" data-goto="none">
         <span class="mscene" style="background-image:var(--sc-atelier)"></span>${tag(openComms, '그려 줄 주문')}
         <span class="mcap"><b class="mname">주문 받아 그리기</b>
-          <span class="mbtns"><button class="gbtn y" data-goto="orders">주문 보러 가기</button><button class="gbtn" data-draw="3:4">자유 그리기</button><button class="gbtn" data-upload>파일 올리기</button></span></span>
+          <span class="mbtns"><button class="gbtn y" data-goto="orders">주문 보러 가기</button><button class="gbtn" data-draw="4:3">자유 그리기</button><button class="gbtn" data-upload>파일 올리기</button></span></span>
       </div>
       ${card('neworder', 'letters', '그림 주문하기', '친구에게 그림 의뢰', toPick.length, '고를 그림')}
       ${card('exhibition', 'gallery', '전시장', '친구 작품 감상', gallery, '걸린 그림')}
@@ -5263,7 +5299,7 @@ function renderHome(v) {
   v.onclick = e => {
     const t = e.target;
     const d = t.closest('[data-draw]'); if (d) { openStudio({ aspect: d.dataset.draw }); return; }
-    if (t.closest('[data-upload]')) { openUpload({ aspect: '3:4' }); return; }
+    if (t.closest('[data-upload]')) { openUpload({ aspect: '4:3' }); return; }
     if (t.closest('#guideBtn')) { openGuide(); return; }
     const al = t.closest('[data-al]');
     if (al) {
@@ -5437,7 +5473,7 @@ function profileCard(u) {
     <div class="dtext">완성한 주문 <b>${sc}개</b>${N ? ` · ${N.min - sc}개 더 완성하면 「${N.name}」!` : ' · 최고 등급이에요!'}</div>
     <div class="progress" style="max-width:none"><i style="width:${pct}%"></i></div>
     <div class="dtext" style="font-size:15px">${N ? '다음에 열리는 것: ' + N.perk : R.perk}</div>
-    <div class="dbtns"><button class="gbtn sm y" data-new="3:4">새 그림</button><button class="gbtn sm" id="signBtn">내 사인</button></div>`;
+    <div class="dbtns"><button class="gbtn sm y" data-new="4:3">새 그림</button><button class="gbtn sm" id="signBtn">내 사인</button></div>`;
 }
 function renderAtelier(v) {
   const u = me();
@@ -5459,9 +5495,9 @@ function renderAtelier(v) {
     const list = groups[ui.sub];
     if (ui.sel && !list.some(a => a.id === ui.sel)) ui.sel = null;
     const sel = ui.sel ? DB.get('artworks', ui.sel) : null;
-    tools = `<button class="gpill y" data-new="3:4">＋ 세로 그림</button><button class="gpill y" data-new="1:1">＋ 정사각형</button><button class="gpill" id="uploadBtn">파일 올리기</button>
+    tools = `<button class="gpill y" data-new="4:3">＋ 가로</button><button class="gpill y" data-new="3:4">＋ 세로</button><button class="gpill y" data-new="1:1">＋ 정사각</button><button class="gpill" id="uploadBtn">파일 올리기</button>
       <span class="spacer"></span><select class="gsel" id="atSub">${[['all', '전체'], ['draft', '그린 그림'], ['done', '주문 완성']].map(([k, n]) => `<option value="${k}" ${ui.sub === k ? 'selected' : ''}>${n} (${groups[k].length})</option>`).join('')}</select>`;
-    grid = `<button class="slot add" data-new="3:4"><b>＋</b>새 그림</button>${list.map(a => slot(a, { sel: a.id === ui.sel, clean: true, ...workPill(a) })).join('')}${emptySlots(14 - list.length)}`;
+    grid = `<button class="slot add" data-new="4:3"><b>＋</b>새 그림</button>${list.map(a => slot(a, { sel: a.id === ui.sel, clean: true, ...workPill(a) })).join('')}${emptySlots(14 - list.length)}`;
     foot = `<div class="gcount"><span>${list.length}<small>점</small></span></div>`;
     right = sel ? workDetail(sel) : profileCard(u);
   } else if (ui.tab === 'collection') {
@@ -5496,7 +5532,7 @@ function renderAtelier(v) {
     const t = e.target;
     const tab = t.closest('[data-tab]'); if (tab) { ui.tab = tab.dataset.tab; renderPage(); return; }
     const nw = t.closest('[data-new]'); if (nw) { openStudio({ aspect: nw.dataset.new }); return; }
-    if (t.closest('#uploadBtn')) { openUpload({ aspect: '3:4' }); return; }
+    if (t.closest('#uploadBtn')) { openUpload({ aspect: '4:3' }); return; }
     if (t.closest('#signBtn')) { if (rankOf(me().soldCount || 0) < 2) toast('내 사인은 주문을 3개 완성하면 만들 수 있어요', 'err'); else openSignaturePad(); return; }
     if (t.closest('[data-guide]')) { openGuide(); return; }
     const p = t.closest('[data-pick]'); if (p) { ui.sel = ui.sel === p.dataset.pick ? null : p.dataset.pick; renderPage(); return; }
@@ -5593,7 +5629,7 @@ function commPanel(c) {
     <div class="dlabel">이런 그림을 원해요</div>
     <div class="dtext" style="white-space:pre-wrap">${esc(c.description) || '(설명 없음)'}</div>
     <div class="dlabel">약속</div>
-    <div class="dbox dstats"><span>💰 ${fmt(c.reward)}수페</span><span>모양 ${c.aspectRatio === '1:1' ? '정사각형' : '세로'}</span><span>⏰ ${s.key === 'open' ? `<span data-cd="${c.deadline}">${timeLeft(c.deadline)}</span>` : fmtDate(c.deadline) + ' 마감'}</span><span>그려 준 그림 ${subs.length}개</span></div>
+    <div class="dbox dstats"><span>💰 ${fmt(c.reward)}수페</span><span>모양 ${ratioLabel(c.aspectRatio)}</span><span>⏰ ${s.key === 'open' ? `<span data-cd="${c.deadline}">${timeLeft(c.deadline)}</span>` : fmtDate(c.deadline) + ' 마감'}</span><span>그려 준 그림 ${subs.length}개</span></div>
     ${subs.length ? `<div class="dlabel">그려 준 그림</div><div class="thumbs">${subs.slice(0, 6).map(x => {
       const img = DB.get('commSubs', x.subId);
       const clean = x.artistId === id || (c.status === 'closed' && isReq);
@@ -5770,9 +5806,9 @@ function galRoom(idx, arts) {
 }
 /** 그림 자리(도트 좌표): 3:4는 24×32, 1:1은 28×28 — 벽지·몰딩 위에 걸어요 */
 function galArtRect(s) {
-  const sq = s.art.aspectRatio === '1:1';
-  const w = sq ? 28 : 24, h = sq ? 28 : 32;
-  return { x: s.cx - w / 2, y: sq ? 42 : 40, w, h };
+  const r = s.art.aspectRatio;
+  const [w, h, y] = r === '1:1' ? [28, 28, 42] : r === '4:3' ? [32, 24, 44] : [24, 32, 40];
+  return { x: s.cx - w / 2, y, w, h };
 }
 const GFR = { white: ['#F4F1EA', '#C9C2B4', '#FFFFFF'], wood: ['#8A5A2B', '#5E3A17', '#B07A42'], black: ['#2A2A30', '#111114', '#4A4A52'], gold: ['#E2B23C', '#9C6A12', '#FFE48A'] };
 function galPaintMap(M) {
