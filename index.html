@@ -2116,6 +2116,14 @@ html:root:root:root:root body .intro.ready .lgstart{opacity:1;pointer-events:aut
 html:root:root:root:root body .intro .lgstart:active{transform:translate(-50%,3px)}
 html:root:root:root:root body .intro.out{animation:ttlOut .25s steps(3) both}
 @keyframes ttlBob2{50%{transform:translate(-50%,-5px)}}
+/* ===== 처음 화면: 세로·좁은 화면에서는 프로필 판을 빼고 바로 메뉴 ===== */
+html:root:root:root:root body .lobby .lnews{display:none}
+@media (orientation:portrait),(max-width:599px),(max-height:520px){
+  html:root:root:root:root body .lobby>.prof{display:none !important}
+  html:root:root:root:root body .lobby>.lnews{display:flex;flex-direction:column;gap:8px}
+  html:root:root:root:root body .lobby{grid-template-rows:minmax(0,1fr) !important;align-content:stretch}
+  html:root:root:root:root body .lobby:has(>.lnews){grid-template-rows:auto minmax(0,1fr) !important}
+}
 
 </style>
 </head>
@@ -5298,6 +5306,8 @@ function renderHome(v) {
   txs.filter(t => t.fromUid === id && t.status === 'pending' && !t.sentAt).forEach(t => alerts.push(['cards', t.nagAt ? `<b>${esc(cbToName(t))}</b>이(가) 수페가 아직 안 왔대요! 클래스벗에서 다시 확인해요` : t.type === 'print' ? `「${esc(t.artTitle)}」 굿즈 인쇄비 ${fmt(t.amount)}수페를 클래스벗으로 내요` : `「${esc(t.artTitle)}」 — <b>${esc(t.toName)}</b>에게 ${fmt(t.amount)}수페를 클래스벗으로 보내요`, 'pay:' + t.id]));
   if (waitBuy && !alerts.some(a => String(a[2]).startsWith('pay:'))) alerts.push(['cards', `내가 고른 그림 <b>${waitBuy}개</b>가 확인을 기다려요`, 'tx']);
   myJoined.forEach(c => alerts.push(['palette', `「${esc(c.title)}」 주문에 그림을 냈어요<small>${esc(c.requesterName)}이(가) 고를 때까지 기다려요</small>`, 'comm:' + c.id]));
+  const alHTML = list => list.map(([i, t, to]) => { const ic = i && ASSET_URL[i] ? `<img class="alic" src="${ASSET_URL[i]}" alt="">` : ''; return to ? `<button class="al go" data-al="${to}">${ic}<p>${t}</p><em>›</em></button>` : `<div class="al ${ic ? '' : 'none'}">${ic}<p>${t}</p></div>`; }).join('');
+  const news = alerts.filter(a => a[2]);   // 세로 화면: 눌러서 할 일이 있는 소식만 작게
   if (!alerts.length) alerts.push(['', '아직 새 소식이 없어요']);
 
   const tag = (n, label) => (n ? `<span class="mtag">${label} <b>${n}</b></span>` : '');
@@ -5315,9 +5325,10 @@ function renderHome(v) {
         </div>
         <div class="pstats"><div><b>${mine.length}</b><span>내 그림</span></div><div><b>${sc}</b><span>완성한 주문</span></div><div><b>${myClaps}</b><span>받은 박수</span></div></div>
         <div class="altitle">새 소식</div>
-        <div class="alerts">${alerts.map(([i, t, to]) => { const ic = i && ASSET_URL[i] ? `<img class="alic" src="${ASSET_URL[i]}" alt="">` : ''; return to ? `<button class="al go" data-al="${to}">${ic}<p>${t}</p><em>›</em></button>` : `<div class="al ${ic ? '' : 'none'}">${ic}<p>${t}</p></div>`; }).join('')}</div>
+        <div class="alerts">${alHTML(alerts)}</div>
       </div>
     </section>
+    ${news.length ? `<div class="lnews">${alHTML(news)}</div>` : ''}
     <div class="menu">
       <div class="mcard big" data-goto="none">
         <span class="mscene" style="background-image:var(--sc-atelier)"></span>${tag(openComms, '그려 줄 주문')}
