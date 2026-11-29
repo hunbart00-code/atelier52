@@ -2124,6 +2124,44 @@ html:root:root:root:root body .lobby .lnews{display:none}
   html:root:root:root:root body .lobby{grid-template-rows:minmax(0,1fr) !important;align-content:stretch}
   html:root:root:root:root body .lobby:has(>.lnews){grid-template-rows:auto minmax(0,1fr) !important}
 }
+/* ===== 할 일 우편함 · 알림 카드 ===== */
+html:root:root:root:root body #todoBtn{position:relative;min-width:52px;display:inline-flex;align-items:center;justify-content:center}
+html:root:root:root:root body #todoBtn img{width:28px;height:28px;object-fit:contain;image-rendering:pixelated}
+html:root:root:root:root body #todoBtn b{position:absolute;top:-7px;right:-7px;min-width:24px;height:24px;padding:0 5px;border-radius:12px;background:#E8342A;color:#fff;font-size:15px;line-height:24px;text-align:center;border:2px solid #2A1B12;box-shadow:0 2px 0 rgba(0,0,0,.4)}
+html:root:root:root:root body #todoBtn.has{animation:todoShake 2.4s steps(2) infinite}
+@keyframes todoShake{0%,86%,100%{transform:none}90%{transform:rotate(-8deg)}94%{transform:rotate(8deg)}}
+html:root:root:root:root body #pops{position:fixed;top:86px;right:14px;z-index:9000;display:flex;flex-direction:column;gap:10px;width:min(420px,calc(100vw - 28px));pointer-events:none}
+html:root:root:root:root body .pop{pointer-events:auto;display:flex;align-items:center;gap:10px;padding:12px 12px 12px 14px;background:#FFFDF5;color:#2A1B12;border:4px solid #2A1B12;border-radius:6px;box-shadow:0 6px 0 rgba(0,0,0,.45),inset 0 -4px 0 rgba(0,0,0,.08);animation:popIn .3s steps(4) both}
+html:root:root:root:root body .pop.act{background:#FFF3C4;border-color:#B9583A}
+html:root:root:root:root body .pop.gold{background:#FFE58A}
+html:root:root:root:root body .pop .alic{width:38px;height:38px;object-fit:contain;flex:none;image-rendering:pixelated}
+html:root:root:root:root body .pop p{flex:1;margin:0;font-size:var(--t-s,16px);line-height:1.35;word-break:keep-all}
+html:root:root:root:root body .pop p b{color:#B9583A;font-weight:400}
+html:root:root:root:root body .pop p small{display:block;margin-top:2px;color:#7A5A2E;font-size:.85em}
+html:root:root:root:root body .pop .popgo{flex:none;white-space:nowrap}
+html:root:root:root:root body .pop .popx{flex:none;width:30px;height:30px;border:0;background:none;font-size:24px;line-height:1;color:#7A6656;cursor:pointer}
+html:root:root:root:root body .pop.out{animation:popOut .22s steps(3) both}
+@keyframes popIn{0%{opacity:0;transform:translateX(40px)}100%{opacity:1;transform:none}}
+@keyframes popOut{100%{opacity:0;transform:translateX(40px)}}
+html:root:root:root:root body .todo-list{display:flex;flex-direction:column;gap:10px}
+html:root:root:root:root body .todo-list .al.go{background:#FFFDF8;border:3px solid #2A1B12;border-radius:6px;color:#2A1B12;padding:10px 12px}
+html:root:root:root:root body .todo-list .al.go p{color:#2A1B12}
+html:root:root:root:root body .todo-list .al.go p b{color:#B9583A}
+html:root:root:root:root body .todo-list .al.go .gbtn{flex:none;pointer-events:none}
+html:root:root:root:root body .cmst{flex:none;margin-right:8px;padding:3px 9px;border-radius:4px;font-size:var(--t-xs,13px);background:#E9DCC4;color:#5A4632;border:2px solid #2A1B12;white-space:nowrap}
+html:root:root:root:root body .cmst.todo{background:#E8342A;color:#fff;animation:todoBlink 1.2s steps(2) infinite}
+html:root:root:root:root body .cmst.gold{background:#FFD45A;color:#3A2208}
+html:root:root:root:root body .cmst.done{background:#CFC3AE;color:#6B5B49;border-color:#8B7B66}
+@keyframes todoBlink{50%{filter:brightness(1.25)}}
+html:root:root:root:root body .cmnote{margin-top:8px;color:#9C4A1A}
+html:root:root:root:root body .alerts>.al{flex:none}
+@media (max-width:599px){ html:root:root:root:root body #pops{top:auto;bottom:12px;right:10px} html:root:root:root:root body #todoBtn{min-width:44px} }
+@media (max-width:1300px){ html:root:root:root:root body .gcounters .gcnt small{display:none} }
+@media (max-width:440px){
+  html:root:root:root:root body #topbar .gtitle{font-size:22px !important}
+  html:root:root:root:root body #topbar>.btn.sm{min-width:40px !important;padding-left:6px !important;padding-right:6px !important}
+  html:root:root:root:root body #todoBtn img{width:22px;height:22px}
+}
 
 </style>
 </head>
@@ -3066,6 +3104,7 @@ function snapshotSeen() {
   DB.list('transactions').forEach(t => { if (t.fromUid === id || t.toUid === id) App._txSeen[t.id] = t.status; });
   App._bidSeen = {};
   DB.list('artworks').forEach(a => { if (a.saleType === 'auction') App._bidSeen[a.id] = a.status; });
+  todoSnapshot();
 }
 function notifyChanges() {
   if (App.isAdmin || !App._txSeen) return;
@@ -3074,9 +3113,9 @@ function notifyChanges() {
     if (t.fromUid !== id && t.toUid !== id) return;
     const prev = App._txSeen[t.id];
     if (prev === 'pending' && t.status === 'settled') {
-      if (t.type === 'print') toast(`「${t.artTitle}」 ${GOODS[t.goodsType]?.short || '굿즈'} 인쇄가 확정됐어요! 곧 받을 수 있어요`, 'gold');
-      else if (t.fromUid === id) toast(`「${t.artTitle}」이(가) 「받은 그림」에 들어왔어요!`, 'gold');
-      else toast(`거래 끝! 「${t.artTitle}」 +${fmt(t.amount)}수페`, 'gold');
+      if (t.type === 'print') popNote({ ic: 'cards', html: `「${esc(t.artTitle)}」 ${GOODS[t.goodsType]?.short || '굿즈'} 인쇄 확정!`, cls: 'gold', ms: 9000, ref: 'tx:' + t.id });
+      else if (t.fromUid === id) popNote({ ic: 'cards', html: `거래 끝! 「${esc(t.artTitle)}」이(가) 내 것이 됐어요`, btn: '보기', run: () => { App.ui.at.tab = 'collection'; go('atelier'); }, cls: 'gold', ms: 10000, ref: 'tx:' + t.id });
+      else popNote({ ic: 'lv3', html: `거래 끝! 「${esc(t.artTitle)}」 +${fmt(t.amount)}수페`, cls: 'gold', ms: 9000, ref: 'tx:' + t.id });
     } else if (prev === 'pending' && t.status === 'cancelled') {
       toast(`「${t.artTitle}」 거래가 취소됐어요`, 'err');
     }
@@ -3094,6 +3133,7 @@ function notifyChanges() {
     }
     App._bidSeen[a.id] = a.status;
   });
+  todoWatch();
   checkRankUp();
 }
 function checkRankUp() {
@@ -3174,9 +3214,10 @@ function renderHeader() {
       .map(([k, v]) => { const ic = ASSET_URL[{ home: 'lv4', atelier: 'palette', exhibition: 'cards', commission: 'envelope', office: 'gavel' }[k]]; return `<a data-go="${k}" class="${k === r ? 'on' : ''}" title="${v.ko}">${ic ? `<img src="${ic}" alt="">` : v.ko.split(' ')[0]}<span>${v.ko.split(' ').slice(1).join(' ')}</span>${k === 'office' && pending ? `<b class="dot">${pending}</b>` : ''}</a>`; }).join('')}</nav>
     <span class="spacer"></span>
     <div class="gcounters">${counters}</div>
-    ${typeof BGM !== 'undefined' && BGM.el ? '<button class="btn sm" id="bgmHdr" type="button"></button>' : ''}${App.isAdmin ? '' : '<button class="btn sm" id="helpBtn" title="사용법">?</button>'}<button class="btn sm" id="logoutBtn">나가기</button>`;
+    ${App.isAdmin ? '' : (n => `<button class="btn sm todo ${n ? 'has' : ''}" id="todoBtn" type="button" title="할 일">${ASSET_URL.envelope ? `<img src="${ASSET_URL.envelope}" alt="">` : '✉️'}${n ? `<b>${n}</b>` : ''}</button>`)(myTodos().length)}${typeof BGM !== 'undefined' && BGM.el ? '<button class="btn sm" id="bgmHdr" type="button"></button>' : ''}${App.isAdmin ? '' : '<button class="btn sm" id="helpBtn" title="사용법">?</button>'}<button class="btn sm" id="logoutBtn">나가기</button>`;
   $('#logoutBtn', h).onclick = logout;
   const hb = $('#helpBtn', h); if (hb) hb.onclick = openGuide;
+  const tb = $('#todoBtn', h); if (tb) tb.onclick = openTodos;
   const bh = $('#bgmHdr', h); if (bh) { bh.onclick = bgmToggle; bgmSync(); }
 }
 function renderPage() {
@@ -4667,12 +4708,13 @@ function openNewCommission() {
           const add = { '1d': 86400e3, '3d': 3 * 86400e3, '7d': 7 * 86400e3 }[st.dur];
           const deadline = st.dur === 'custom' ? new Date($('#cmCustom', m.el).value).getTime() : now() + add;
           if (!deadline || isNaN(deadline) || deadline < now() + 10 * 60e3) throw UErr('마감은 지금부터 10분 뒤 이후로 정해 주세요');
-          await DB.set('commissions', uid('cm_'), {
+          const cid = uid('cm_');
+          await DB.set('commissions', cid, {
             requesterId: u.id, requesterName: u.name, title, description: desc, aspectRatio: st.aspect, reward, deadline,
             status: 'open', winnerSubId: null, submissions: [], createdAt: now(),
           });
-          m.close(); toast('주문을 올렸어요! 친구들이 그려 줄 때까지 기다려요', 'gold');
-          App.ui.cm.filter = 'mine'; renderPage();
+          m.close(); toast('주문을 올렸어요! 친구가 그려 내면 바로 알려 줘요', 'gold');
+          App.ui.cm.filter = 'mine'; App.ui.cm.sel = cid; go('commission');
         } catch (err) { handleErr(err); }
       };
     },
@@ -4680,8 +4722,9 @@ function openNewCommission() {
 }
 
 function openCommDetail(cid) {
+  openMark('comm:' + cid, true);
   modal({
-    title: '그림 주문', cls: 'wide', live: true,
+    title: '그림 주문', cls: 'wide', live: true, onClose: () => openMark('comm:' + cid, false),
     render(m) {
       const c = DB.get('commissions', cid);
       if (!c) { m.body.innerHTML = '<div class="empty"><b>지워진 주문이에요</b></div>'; m.setFoot(''); return; }
@@ -4820,6 +4863,8 @@ async function adoptSubmission(commId, subId) {
   if (!sub) return;
   if (!(await ask(`${sub.artistName}의 그림으로 고를까요?\n\n고르면 클래스벗으로 ${sub.artistName}에게 ${fmt(c.reward)}수페를 보내야 해요. 고른 뒤에는 바꿀 수 없어요.`, { ok: '이 그림으로!', title: '그림 고르기' }))) return;
   const txId = uid('tx_');
+  openMark('tx:' + txId, true);   // 곧 열릴 보내기 창 — 알림 카드 겹치지 않게
+  App._todoSeen?.add(`pay:${txId}:0`);
   await DB.tx(async t => {
     const cur = await t.get('commissions', commId);
     if (!cur || cur.status !== 'open') throw UErr('이미 그림을 고른 주문이에요');
@@ -5301,7 +5346,7 @@ function renderHome(v) {
   const pct = N ? Math.round(((sc - R.min) / (N.min - R.min)) * 100) : 100;
 
   const alerts = [];
-  toPick.forEach(c => alerts.push(['envelope', `내 주문 「${esc(c.title)}」에 그림 <b>${c.submissions.length}개</b>가 왔어요! 골라 주세요`, 'comm:' + c.id]));
+  toPick.forEach(c => alerts.push(['envelope', `내 주문 「${esc(c.title)}」에 그림 <b>${c.submissions.length}개</b>가 왔어요! 골라 주세요`, 'pick:' + c.id]));
   waitSell.filter(t => !t.gotAt).forEach(t => alerts.push(['lv3', t.sentAt ? `<b>${esc(t.fromName)}</b>이(가) 수페 ${fmt(t.amount)}을 보냈대요! 클래스벗에서 받았는지 보고 「받았어요」를 눌러요` : `<b>${esc(t.fromName)}</b>이(가) 「${esc(t.artTitle)}」 주문에서 내 그림을 골랐어요! 수페 ${fmt(t.amount)}이 오면 「받았어요」`, 'pay:' + t.id]));
   txs.filter(t => t.fromUid === id && t.status === 'pending' && !t.sentAt).forEach(t => alerts.push(['cards', t.nagAt ? `<b>${esc(cbToName(t))}</b>이(가) 수페가 아직 안 왔대요! 클래스벗에서 다시 확인해요` : t.type === 'print' ? `「${esc(t.artTitle)}」 굿즈 인쇄비 ${fmt(t.amount)}수페를 클래스벗으로 내요` : `「${esc(t.artTitle)}」 — <b>${esc(t.toName)}</b>에게 ${fmt(t.amount)}수페를 클래스벗으로 보내요`, 'pay:' + t.id]));
   if (waitBuy && !alerts.some(a => String(a[2]).startsWith('pay:'))) alerts.push(['cards', `내가 고른 그림 <b>${waitBuy}개</b>가 확인을 기다려요`, 'tx']);
@@ -5351,6 +5396,7 @@ function renderHome(v) {
       const to = al.dataset.al;
       if (to === 'tx') { App.ui.at.tab = 'tx'; go('atelier'); }
       else if (to.startsWith('pay:')) cbPayModal(to.slice(4));
+      else if (to.startsWith('pick:')) openCommDetail(to.slice(5));
       else if (to.startsWith('comm:')) { const c = DB.get('commissions', to.slice(5)); App.ui.cm.filter = c && c.requesterId === id ? 'mine' : 'joined'; App.ui.cm.sel = to.slice(5); go('commission'); }
       return;
     }
@@ -5636,10 +5682,10 @@ function renderCommission(v) {
       <div class="gbody">
         <div class="gtools"><span class="spacer"></span>${App.isAdmin ? '' : '<button class="gpill y" id="newComm">＋ 그림 주문 올리기</button>'}</div>
         <div class="ggrid list">${list.length ? list.map(c => {
-          const s = commState(c);
-          return `<div class="grw ${c.id === ui.sel ? 'sel' : ''}" data-pickc="${c.id}">${env}
+          const s = commState(c), my = commMyState(c);
+          return `<div class="grw ${c.id === ui.sel ? 'sel' : ''} ${my && my.cls === 'todo' ? 'todo' : ''}" data-pickc="${c.id}">${env}
             <div class="gx"><b>${esc(c.title)}</b><span>${esc(c.requesterName)} 주문 · 그려 준 그림 ${(c.submissions || []).length}개 · ${s.key === 'open' ? `<span data-cd="${c.deadline}">${timeLeft(c.deadline)}</span>` : s.label}</span></div>
-            <span class="rw">${fmt(c.reward)}<small style="font-size:13px">수페</small></span></div>`;
+            ${my ? `<span class="cmst ${my.cls}">${my.t}</span>` : ''}<span class="rw">${fmt(c.reward)}<small style="font-size:13px">수페</small></span></div>`;
         }).join('') : `<div class="empty">${emptyIc('envelope')}<b>${ui.filter === 'open' ? '지금은 그려 줄 주문이 없어요' : '여기에 맞는 주문이 없어요'}</b>${App.isAdmin ? '' : '「＋ 그림 주문 올리기」로 갖고 싶은 그림을 부탁해 보세요.'}</div>`}</div>
         <div class="gfoot"><div class="gcount"><span>${list.length}<small>개</small></span></div></div>
       </div>
@@ -5655,6 +5701,7 @@ function renderCommission(v) {
     const c = DB.get('commissions', ui.sel);
     if (t.closest('#subDraw')) { openStudio({ aspect: c.aspectRatio, commId: c.id }); return; }
     if (t.closest('#subUp')) { openUpload({ aspect: c.aspectRatio, commId: c.id }); return; }
+    const cp = t.closest('[data-cbpay]'); if (cp) { cbPayModal(cp.dataset.cbpay); return; }
     if (t.closest('[data-cdetail]')) { openCommDetail(c.id); return; }
   };
 }
@@ -5665,9 +5712,14 @@ function commPanel(c) {
   const mySub = subs.find(x => x.artistId === id);
   const canSubmit = !App.isAdmin && !isReq && c.status === 'open' && now() < c.deadline;
   const env = ASSET_URL.envelope;
-  let btns = '';
+  const my = commMyState(c);
+  let btns = '', note = '';
   if (canSubmit) btns = `<button class="gbtn y" id="subDraw">그려서 내기</button><button class="gbtn" id="subUp">파일로 내기</button>`;
-  else if (isReq && c.status === 'open' && subs.length) btns = `<button class="gbtn y" data-cdetail>그림 고르러 가기</button>`;
+  else if (isReq && c.status === 'open' && subs.length) btns = `<button class="gbtn y" data-cdetail>그림 고르기</button>`;
+  else if (my && my.tx && isReq) btns = `<button class="gbtn y" data-cbpay="${my.tx.id}">수페 보내기</button>`;
+  else if (my && my.tx && my.cls === 'todo') btns = `<button class="gbtn y" data-cbpay="${my.tx.id}">받았는지 확인</button>`;
+  if (my && my.t === '받기 기다리는 중') note = `<div class="dtext cmnote">보냈어요 · ${esc(c.submissions.find(s => s.subId === c.winnerSubId)?.artistName || '친구')}이(가) 「받았어요」를 누르면 끝나요</div>`;
+  if (my && my.t === '뽑혔어요') note = `<div class="dtext cmnote">🎉 내 그림이 뽑혔어요! ${esc(c.requesterName)}이(가) 수페를 보내면 알려 줘요</div>`;
   btns += `<button class="gbtn b" data-cdetail>자세히</button>`;
   return `<div class="dhead"><div class="slot r3 medal"><span class="si">${env ? `<img src="${env}" alt="">` : ''}</span></div>
       <div class="dtitle"><h2>${esc(c.title)}</h2><div class="uline"></div><div class="dsub">${esc(c.requesterName)}의 주문 <span class="badge ${s.cls}">${s.label}</span></div></div></div>
@@ -5680,7 +5732,7 @@ function commPanel(c) {
       const clean = x.artistId === id || (c.status === 'closed' && isReq);
       return img ? slot({ id: x.subId, authorId: x.artistId, authorName: x.artistName, title: x.artistName, imageDataUrl: img.imageDataUrl, status: '' }, { clean, data: 'cdetail', pill: c.winnerSubId === x.subId ? '뽑힘' : '', label: true }) : '';
     }).join('')}</div>` : ''}
-    ${mySub && c.status === 'open' ? '<div class="dtext" style="margin-top:8px">✅ 내 그림을 냈어요! 다시 내면 새 그림으로 바뀌어요.</div>' : ''}
+    ${mySub && c.status === 'open' ? '<div class="dtext" style="margin-top:8px">✅ 내 그림을 냈어요! 다시 내면 새 그림으로 바뀌어요.</div>' : ''}${note}
     <div class="dbtns">${btns}</div>`;
 }
 
@@ -5709,8 +5761,9 @@ function cbState(t) {
 
 /** 주고받기 창: 보내는 친구 / 받는 친구에 따라 다르게 보여 줘요 */
 function cbPayModal(txId) {
+  openMark('tx:' + txId, true);
   modal({
-    title: '', cls: 'mid', live: true,
+    title: '', cls: 'mid', live: true, onClose: () => openMark('tx:' + txId, false),
     render(m) {
       const t = DB.get('transactions', txId);
       if (!t) { m.close(); return; }
@@ -6507,6 +6560,137 @@ function renderExhibition(v) {
     return;
   }
   renderGallery(v);
+}
+
+/* ================= 할 일 우편함 + 실시간 알림 카드 =================
+ * 거래에서 내가 눌러야 하는 것(그림 고르기 · 수페 보내기 · 받았는지 확인)을
+ * 어느 화면에 있든 위쪽 알림 카드와 우편함(꼭대기 줄)으로 바로 보여 주고, 누르면 그 창이 바로 열려요.
+ */
+function myTodos() {
+  if (!App.user || App.isAdmin) return [];
+  const id = myId(), out = [];
+  DB.list('commissions').forEach(c => {
+    const n = (c.submissions || []).length;
+    if (c.requesterId === id && c.status === 'open' && n)
+      out.push({ key: `pick:${c.id}:${n}`, ref: 'comm:' + c.id, ic: 'envelope', btn: '고르기',
+        text: `「${esc(c.title)}」에 그림 <b>${n}개</b>가 왔어요`, run: () => openCommDetail(c.id) });
+  });
+  DB.list('transactions').forEach(t => {
+    if (t.status !== 'pending') return;
+    if (t.fromUid === id && !t.sentAt)
+      out.push({ key: `pay:${t.id}:${t.nagAt || 0}`, ref: 'tx:' + t.id, ic: 'cards', btn: t.toUid === 'TREASURY' ? '내기' : '보내기',
+        text: t.nagAt ? `<b>${esc(cbToName(t))}</b>이(가) 수페가 아직 안 왔대요` : t.toUid === 'TREASURY' ? `「${esc(t.artTitle)}」 인쇄비 <b>${fmt(t.amount)}수페</b>` : `<b>${esc(t.toName)}</b>에게 <b>${fmt(t.amount)}수페</b> 보내기`,
+        run: () => cbPayModal(t.id) });
+    if (t.toUid === id && t.sentAt && !t.gotAt)
+      out.push({ key: `got:${t.id}:${t.sentAt}`, ref: 'tx:' + t.id, ic: 'lv3', btn: '확인',
+        text: `<b>${esc(t.fromName)}</b>이(가) <b>${fmt(t.amount)}수페</b>를 보냈대요`, run: () => cbPayModal(t.id) });
+  });
+  return out;
+}
+const todoIc = k => (k && ASSET_URL[k] ? `<img class="alic" src="${ASSET_URL[k]}" alt="" draggable="false">` : '');
+function openTodos() {
+  modal({
+    title: '할 일', cls: 'mid todo-modal', live: true,
+    render(m) {
+      const list = myTodos();
+      m.body.innerHTML = list.length
+        ? `<div class="todo-list">${list.map(t => `<button class="al go" data-todo="${t.key}">${todoIc(t.ic)}<p>${t.text}</p><span class="gbtn sm y">${t.btn}</span></button>`).join('')}</div>`
+        : '<div class="empty"><b>할 일이 없어요</b></div>';
+      m.setFoot('');
+      m.body.onclick = e => {
+        const b = e.target.closest('[data-todo]');
+        if (!b) return;
+        const t = myTodos().find(x => x.key === b.dataset.todo);
+        m.close();
+        if (t) t.run();
+      };
+    },
+  });
+}
+/** 지금 그 거래·주문 창을 보고 있으면 알림 카드를 또 띄우지 않아요 */
+const todoShowing = ref => App._open && App._open.has(ref);
+function openMark(ref, on) {
+  App._open = App._open || new Set();
+  if (on) { App._open.add(ref); popClear(ref); } else App._open.delete(ref);
+}
+/** 같은 거래·주문의 지난 알림 카드는 치워요 */
+function popClear(ref) { if (ref) document.querySelectorAll(`#pops .pop[data-ref="${CSS.escape(ref)}"]`).forEach(e => e.remove()); }
+
+function popNote({ ic, html, btn, run, ms = 15000, cls = '', ref = '' }) {
+  let box = $('#pops');
+  if (!box) { box = document.createElement('div'); box.id = 'pops'; document.body.appendChild(box); }
+  const el = document.createElement('div');
+  el.className = 'pop ' + cls;
+  if (ref) { popClear(ref); el.dataset.ref = ref; }
+  el.innerHTML = `${todoIc(ic)}<p>${html}</p>${btn ? `<button class="gbtn sm y popgo" type="button">${btn}</button>` : ''}<button class="popx" type="button" aria-label="닫기">×</button>`;
+  const kill = () => { if (!el.isConnected) return; el.classList.add('out'); setTimeout(() => el.remove(), 220); };
+  $('.popx', el).onclick = kill;
+  if (btn) $('.popgo', el).onclick = () => { kill(); try { run && run(); } catch (e) { handleErr(e); } };
+  box.prepend(el);
+  while (box.children.length > 3) box.lastChild.remove();
+  setTimeout(kill, ms);
+  popDing();
+}
+/** 알림 소리(짧은 도트 게임 띵) */
+function popDing() {
+  try {
+    const A = popDing.ac || (popDing.ac = new (window.AudioContext || window.webkitAudioContext)());
+    if (A.state === 'suspended') return;
+    const t = A.currentTime, o = A.createOscillator(), g = A.createGain();
+    o.type = 'square'; o.frequency.setValueAtTime(880, t); o.frequency.setValueAtTime(1320, t + 0.07);
+    g.gain.setValueAtTime(0.05, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+    o.connect(g).connect(A.destination); o.start(t); o.stop(t + 0.24);
+  } catch (e) {}
+}
+/** 들어오자마자 지금 상태를 기억 → 그 뒤에 새로 생긴 것만 알림 */
+function todoSnapshot() {
+  const id = myId();
+  App._todoSeen = new Set(myTodos().map(t => t.key));
+  App._evSeen = new Set();
+  DB.list('transactions').forEach(t => { if (t.toUid === id) App._evSeen.add('tx:' + t.id); });
+  DB.list('commissions').forEach(c => App._evSeen.add('cm:' + c.id));
+}
+function todoWatch() {
+  if (!App.user || App.isAdmin || !App._todoSeen) return;
+  const id = myId();
+  myTodos().forEach(t => {
+    if (App._todoSeen.has(t.key)) return;
+    App._todoSeen.add(t.key);
+    if (todoShowing(t.ref)) return;
+    popNote({ ic: t.ic, html: t.text, btn: t.btn, run: t.run, cls: 'act', ref: t.ref });
+  });
+  DB.list('transactions').forEach(t => {   // 내 그림이 뽑혔어요
+    if (t.toUid !== id || t.type !== 'commission' || App._evSeen.has('tx:' + t.id)) return;
+    App._evSeen.add('tx:' + t.id);
+    if (t.status === 'pending' && !t.sentAt && !todoShowing('tx:' + t.id))
+      popNote({ ic: 'lv3', html: `🎉 「${esc(t.artTitle)}」 내 그림이 뽑혔어요!<small>${esc(t.fromName)}이(가) ${fmt(t.amount)}수페를 보내요</small>`, btn: '보기', run: () => cbPayModal(t.id), cls: 'gold', ms: 12000, ref: 'tx:' + t.id });
+  });
+  DB.list('commissions').forEach(c => {   // 친구가 새 주문을 올렸어요
+    if (App._evSeen.has('cm:' + c.id)) return;
+    App._evSeen.add('cm:' + c.id);
+    if (c.status === 'open' && c.requesterId !== id)
+      popNote({ ic: 'envelope', html: `${esc(c.requesterName)}의 새 주문 「${esc(c.title)}」<small>${fmt(c.reward)}수페</small>`, btn: '보기',
+        run: () => { App.ui.cm.filter = 'open'; App.ui.cm.sel = c.id; go('commission'); }, ms: 9000, ref: 'comm:' + c.id });
+  });
+}
+/** 주문 목록에 붙는 「내 차례」 표시 */
+function commMyState(c) {
+  const id = myId();
+  const tx = DB.list('transactions').find(t => t.type === 'commission' && t.refId === c.id && t.status !== 'cancelled');
+  const win = (c.submissions || []).find(s => s.subId === c.winnerSubId);
+  if (c.requesterId === id) {
+    if (c.status === 'open') return (c.submissions || []).length ? { t: '고를 차례', cls: 'todo' } : { t: '기다리는 중', cls: '' };
+    if (tx && tx.status === 'pending') return tx.sentAt ? { t: '받기 기다리는 중', cls: '' } : { t: '보낼 차례', cls: 'todo', tx };
+    return { t: '끝', cls: 'done' };
+  }
+  const mine = (c.submissions || []).some(s => s.artistId === id);
+  if (!mine) return null;
+  if (c.status === 'open') return { t: '고르는 중', cls: '' };
+  if (win && win.artistId === id) {
+    if (tx && tx.status === 'pending') return tx.sentAt ? { t: '확인할 차례', cls: 'todo', tx } : { t: '뽑혔어요', cls: 'gold', tx };
+    return { t: '끝', cls: 'done' };
+  }
+  return { t: '안 뽑혔어요', cls: 'done' };
 }
 
 /* ===== 오프닝: 픽셀랩 별밤 화실 도트 애니메이션 → 메인(입장) ===== */
