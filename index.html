@@ -2269,6 +2269,9 @@ html:root:root:root:root body .qzside{height:auto;min-height:0;padding:12px 12px
 html:root:root:root:root body .qzstage #qzWorld{position:absolute;inset:0;margin:0;width:100% !important;height:100% !important;display:block;image-rendering:pixelated;cursor:pointer;background:none !important;border:0 !important;box-shadow:none !important;z-index:0}
 html:root:root:root:root body .qzstage #qzCv{position:absolute;inset:0;margin:auto;z-index:1}
 html:root:root:root:root body .qzover{z-index:2}
+.qzacts{position:absolute;left:8px;bottom:8px;z-index:3;display:flex;gap:6px}
+.qzacts .qzact{width:46px;height:44px;padding:0;font-size:20px}
+.qzstage .galpoke{top:12px;z-index:5}
 .qzf.chat{color:#EDE3D6}.qzf.chat b{color:#9FD0FF}.qzf.chat.me b{color:#F6C431}
 @media (max-width:900px),(orientation:portrait){ html:root:root:root:root body .qzstage{aspect-ratio:1600/750;width:100%;height:auto;flex:none} }
 .qzlist{display:flex;flex-direction:column;gap:12px;padding:16px;min-height:0}
@@ -6427,7 +6430,7 @@ function renderGallery(v) {
       <div class="galhint" id="galHint" hidden></div>
       <div class="gallog hidden" id="galLog"></div>
       <div class="galpoke" id="galPokeN"></div>
-      <div class="galacts"><button id="galPokeBtn" type="button" title="찌르기 (F)">👉</button><button id="galDanceBtn" type="button" title="춤추기 (X)">💃</button></div>
+      <div class="galacts"><button id="galPokeBtn" type="button" title="찌르기 (Z)">👉</button><button id="galDanceBtn" type="button" title="춤추기 (0)">💃</button></div>
       <div class="galemo" id="galEmo"><button id="galEmoBtn" type="button" title="감정 표현">😊</button><div class="galemopal">${GEMO.map((e, i) => `<button data-emo="${i}" type="button">${e}</button>`).join('')}</div></div>
       <div class="galchat" id="galChat"><button id="galChatBtn" type="button" title="채팅">💬</button><input id="galChatIn" maxlength="40" placeholder="전시장 친구들에게 한마디" autocomplete="off" enterkeyhint="send"><button id="galChatSend">보내기</button></div>
       <div class="galpad" id="galPad"><button data-k="up">▲</button><button data-k="left">◀</button><button data-k="right">▶</button><button data-k="down">▼</button></div>
@@ -6556,18 +6559,27 @@ function galKey(e, down) {
   const k = GKEY[e.key];
   if (GAL.msg && down) {
     if (k === 'up' || k === 'down') { const n = GAL.msg.choices.length; if (n) { GAL.msg.sel = (GAL.msg.sel + (k === 'up' ? n - 1 : 1)) % n; galMsgDraw(); } e.preventDefault(); return; }
-    if (e.key === ' ' || e.key === 'Enter' || e.key === 'z' || e.key === 'Z') { e.preventDefault(); if (!e.repeat) galMsgPick(); return; }
+    if (e.key === ' ' || e.key === 'Enter' || /^[zZfF]$/.test(e.key)) { e.preventDefault(); if (!e.repeat) galMsgPick(); return; }
     if (e.key === 'Escape') { galMsgClose(); return; }
     return;
   }
   if (k) { e.preventDefault(); if (down) { GAL.keys.add(k); GAL.path = []; } else GAL.keys.delete(k); return; }
   if (down && !e.repeat && /^[1-6]$/.test(e.key)) { galEmote(GEMO[+e.key - 1]); return; }
-  if (down && !e.repeat && /^[fF]$/.test(e.key)) { galPoke(); return; }
-  if (down && !e.repeat && /^[xX]$/.test(e.key)) { galDance(); return; }
+  if (down && !e.repeat && /^[zZ]$/.test(e.key)) { galPoke(); return; }
+  if (down && !e.repeat && /^[xX0]$/.test(e.key)) { galDance(); return; }
   if (down && !e.repeat && e.key === 'Enter' && !galFacing()) { e.preventDefault(); $('#galChatIn', GAL.root)?.focus(); return; }
-  if (down && !e.repeat && (e.key === ' ' || e.key === 'Enter' || e.key === 'z' || e.key === 'Z')) { e.preventDefault(); galAct(); }
+  if (down && !e.repeat && (e.key === ' ' || e.key === 'Enter' || e.key === 'f' || e.key === 'F')) { e.preventDefault(); galAct(); }
 }
 const galFree = (x, y) => x >= 0 && y >= 0 && x < GAL.M.W && y < GAL.M.H && !GAL.M.solid[y][x];
+/** 다른 친구가 서 있거나 가고 있는 칸(겹치지 않게) */
+function galOcc(x, y) {
+  for (const o of GNET.others.values()) {
+    if ((o.room | 0) !== GAL.M.idx) continue;
+    if ((o.tx === x && o.ty === y) || (o.x === x && o.y === y)) return true;
+    const e = o.path && o.path[o.path.length - 1]; if (e && e[0] === x && e[1] === y) return true;
+  }
+  return false;
+}
 function galUpdate(dt) {
   const p = GAL.p, M = GAL.M, T = GROOM;
   if (GAL.fade > 0) GAL.fade = Math.max(0, GAL.fade - dt * 3);
@@ -6584,7 +6596,8 @@ function galUpdate(dt) {
     if (want) {
       p.dir = want;
       const [dx, dy] = GDIR[want], nx = p.x + dx, ny = p.y + dy;
-      if (galFree(nx, ny)) Object.assign(p, { fx: p.x, fy: p.y, tx: nx, ty: ny, t: 0 });
+      if (galFree(nx, ny) && !galOcc(nx, ny)) Object.assign(p, { fx: p.x, fy: p.y, tx: nx, ty: ny, t: 0 });
+      else if (galFree(nx, ny)) { GAL.path = []; GAL.after = null; galNetSoon(); }
       else { GAL.path = []; if (want === 'down' && T.exit.some(([cx, cy]) => cx === nx && cy === ny) && GAL.keys.size) { GAL.keys.clear(); galDoor(); } }
     }
   }
@@ -6615,8 +6628,8 @@ function galPoke() {
   if (!p.sit) p.dir = Math.abs(dx) >= Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
   GAL.danceAt = 0;
   GAL.poke = { to: o.id, at: Date.now() };
-  GAL.balloon2 = { e: '👉', at: Date.now() };
-  o.shakeAt = Date.now();
+  GAL.pokeShow = Date.now();
+  setTimeout(() => { o.shakeAt = Date.now(); }, 120);
   sfx('emote');
   galNetSend(true);
 }
@@ -6799,9 +6812,11 @@ function galOtherSet(d) {
   if (d.emoAt && d.emoAt !== o.emoAt && Date.now() - d.emoAt < 6000 && d.emo) o.balloon2 = { e: d.emo, at: Date.now() };
   o.emoAt = d.emoAt;
   if (d.pokeAt && d.pokeAt !== o.pokeAt && Date.now() - d.pokeAt < 8000 && d.pokeTo) {
-    o.balloon2 = { e: '👉', at: Date.now() };
-    if (d.pokeTo === myId()) { GAL.shakeAt = Date.now(); sfx('emote'); galPoked(d.name || '친구'); }
-    else { const t = GNET.others.get(d.pokeTo); if (t) t.shakeAt = Date.now(); }
+    o.pokeShow = Date.now(); if (d.dir) o.dir = o.wantDir = d.dir;
+    setTimeout(() => {
+      if (d.pokeTo === myId()) { GAL.shakeAt = Date.now(); sfx('emote'); galPoked(d.name || '친구'); }
+      else { const t = GNET.others.get(d.pokeTo); if (t) t.shakeAt = Date.now(); }
+    }, 120);
   }
   o.pokeAt = d.pokeAt;
   o.danceAt = d.dance || 0;
@@ -7009,11 +7024,11 @@ function galDraw() {
   const walk = (o, kk) => (o.t < 1 ? Math.floor((o.step + kk) * 2) % 4 : 0);
   const items = [];
   if (M.npc) items.push({ z: M.npc.y * GT + GT, f: () => galPerson(g, { look: GAL.npcLook, x: M.npc.x * GT, y: M.npc.y * GT, dir: M.npc.dir, frame: 0 }) });
-  items.push(p.sit ? { z: p.sit.d.foot + 0.5, f: () => galPerson(g, { look: GAL.look, x: ppx, y: ppy, dir: 'down', frame: 0, crop: 6, ...gMove(p, 0, GAL.shakeAt) }) } : { z: ppy + GT + 0.5, f: () => galPerson(g, { look: GAL.look, x: ppx, y: ppy, dir: p.dir, frame: walk(p, k), ...gMove(p, p.t >= 1 ? GAL.danceAt : 0, GAL.shakeAt) }) });
+  items.push(p.sit ? { z: p.sit.d.foot + 0.5, f: () => galPerson(g, { look: GAL.look, x: ppx, y: ppy, dir: 'down', frame: 0, crop: 6, ...gMove(p, 0, GAL.shakeAt, GAL.pokeShow) }) } : { z: ppy + GT + 0.5, f: () => galPerson(g, { look: GAL.look, x: ppx, y: ppy, dir: p.dir, frame: walk(p, k), ...gMove(p, p.t >= 1 ? GAL.danceAt : 0, GAL.shakeAt, GAL.pokeShow) }) });
   GNET.others.forEach(o => {
     if ((o.room | 0) !== M.idx) return;
     const k2 = o.t < 1 ? o.t : 1, ox = (o.fx + (o.tx - o.fx) * k2) * GT, oy = (o.fy + (o.ty - o.fy) * k2) * GT;
-    items.push({ z: oy + GT, f: () => galPerson(g, { look: o.look, x: ox, y: oy, dir: o.dir, frame: walk(o, k2), ...gMove(o, o.t >= 1 && !o.path.length ? o.danceAt : 0, o.shakeAt) }) });
+    items.push({ z: oy + GT, f: () => galPerson(g, { look: o.look, x: ox, y: oy, dir: o.dir, frame: walk(o, k2), ...gMove(o, o.t >= 1 && !o.path.length ? o.danceAt : 0, o.shakeAt, o.pokeShow) }) });
   });
   M.deco.forEach(d => items.push({ z: d.foot, f: () => galProp(g, d) }));
   items.sort((a, b) => a.z - b.z).forEach(it => it.f());
@@ -7060,24 +7075,47 @@ function galDraw() {
 }
 /** 캐릭터 한 명: 40×40 칸, 발끝을 타일 바닥 쪽에 */
 function galPerson(g, o) {
-  const f = GAL.cf || 1, X = Math.round(o.x + (o.sx || 0) * f), Y = Math.round(o.y), cut = o.crop || 0, bob = Math.round((o.bob || 0) * f);
+  const f = GAL.cf || 1, Y = Math.round(o.y), cut = o.crop || 0;
   if (!cut) { g.fillStyle = 'rgba(25,12,4,.30)'; g.beginPath(); g.ellipse(Math.round(o.x) + GT / 2, Y + GT - 2, 6 * f, 2.5 * f, 0, 0, Math.PI * 2); g.fill(); }
   const im = gSheet(o.look);
-  if (im) {
-    const cw = im.width / 4, ch = im.height / 4, top = Y + GT - cut - (ch - cut) * f - bob;
-    g.drawImage(im, o.frame * cw, GROW[o.dir] * ch, cw, ch - cut, X + GT / 2 - cw * f / 2, top, cw * f, (ch - cut) * f);
-    const acc = GACC[o.look.a | 0];
-    g.fillStyle = '#000';
-    if (acc && o.dir !== 'up') {
-      const fs = Math.round(9 * f), ox = o.dir === 'left' ? -3 : o.dir === 'right' ? 3 : 5;
-      g.font = `${fs}px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
-      g.fillText(acc, X + GT / 2 + ox * f, top + 3 * f);
-    } else if (acc) {
-      const fs = Math.round(9 * f); g.font = `${fs}px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
-      g.fillText(acc, X + GT / 2, top + 2 * f);
-    }
+  if (im) gBody(g, im, o.look, o.dir, o.frame, Math.round(o.x) + GT / 2, Y + GT - cut, f, cut, o);
+  else { gPx(g, o.x + 4, Y - 12, 8, 26, '#5A7BE0'); gPx(g, o.x + 4, Y - 16, 8, 8, '#F6CDA4'); }
+}
+/** 몸 그리기(전시장·맞히기 같이 씀): k = 도트 한 개 크기, st = gMove 결과(춤·부들부들·찌르기) */
+const GEMOJI = '"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';
+function gBody(g, im, look, dir, frame, X, Yb, k, cut, st) {
+  const cw = im.width / 4, ch = im.height / 4, sq = st.sq || 0;
+  const w = cw * k * (1 + sq * 0.12), h = (ch - cut) * k * (1 - sq * 0.12);
+  const x = X + (st.sx || 0) * k, top = Yb - (st.bob || 0) * k + (st.sy || 0) * k - h;
+  g.save(); g.translate(x, 0); if (st.flip) g.scale(-1, 1);
+  g.drawImage(im, (st.frame ?? frame) * cw, GROW[st.dir || dir] * ch, cw, ch - cut, -w / 2, top, w, h);
+  g.restore();
+  const d = st.dir || dir, acc = GACC[look.a | 0];
+  g.fillStyle = '#000'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  if (acc) {
+    let ox = d === 'up' ? 0 : d === 'left' ? -3 : d === 'right' ? 3 : 5; if (st.flip) ox = -ox;
+    g.font = `${Math.round(9 * k)}px ${GEMOJI}`; g.fillText(acc, x + ox * k, top + (d === 'up' ? 2 : 3) * k);
   }
-  else { gPx(g, X + 4, Y - 12, 8, 26, '#5A7BE0'); gPx(g, X + 4, Y - 16, 8, 8, '#F6CDA4'); }
+  if (st.poke > 0) gPokeHand(g, x, top + 19 * k, d, k, st.poke);
+  if (st.notes != null) {
+    g.font = `bold ${Math.round(8 * k)}px MapleB, sans-serif`; g.fillStyle = '#3B2A6E';
+    for (let i = 0; i < 2; i++) { const t = (st.notes + i * 0.6) % 1.2 / 1.2; g.globalAlpha = 1 - t; g.fillText(i ? '♫' : '♪', x + (i ? 9 : -9) * k + Math.sin(t * 6) * 2 * k, top - t * 12 * k); }
+    g.globalAlpha = 1;
+  }
+}
+/** 찌르기: 보는 쪽으로 팔과 손가락이 쭉 나가요 */
+function gPokeHand(g, x, y, dir, k, p) {
+  const [dx, dy] = GDIR[dir] || [1, 0];
+  const sx = x + dx * 4 * k, sy = y + (dy > 0 ? 1 : dy < 0 ? -9 : 0) * k;
+  const len = (3 + 9 * p) * k, ex = sx + dx * len, ey = sy + dy * len;
+  g.lineCap = 'round';
+  g.strokeStyle = '#2A1B12'; g.lineWidth = 3.6 * k; g.beginPath(); g.moveTo(sx, sy); g.lineTo(ex, ey); g.stroke();
+  g.strokeStyle = '#F6CDA4'; g.lineWidth = 2 * k; g.beginPath(); g.moveTo(sx, sy); g.lineTo(ex, ey); g.stroke();
+  g.save(); g.translate(ex + dx * 3 * k, ey + dy * 3 * k);
+  if (dir === 'left') g.scale(-1, 1); else if (dir === 'down') g.rotate(Math.PI / 2); else if (dir === 'up') g.rotate(-Math.PI / 2);
+  g.font = `${Math.round(9 * k)}px ${GEMOJI}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#000';
+  g.fillText('👉', 0, 0);
+  g.restore();
 }
 /** 캐릭터 꾸미기 창 */
 function galDressDraw(cv, look, dir, frame) {
@@ -7131,10 +7169,23 @@ function galDress() {
 }
 /** 춤추기(빙글빙글·통통) · 찔렸을 때 흔들림 */
 const GDANCE = ['down', 'left', 'up', 'right'];
-function gMove(o, at, shakeAt) {
+/** 춤(앞을 보고 박자마다 폴짝·좌우로 들썩, 음표) · 부들부들 · 찌르기 손 */
+function gMove(o, at, shakeAt, pokeAt) {
   const now = Date.now(), r = {};
-  if (at) { const t = (now - at) / 1000, k = Math.floor(t / 0.22); r.dir = GDANCE[k % 4]; r.frame = (k % 2) * 2 + 1; r.bob = Math.abs(Math.sin(t * Math.PI / 0.44)) * 4; }
-  if (shakeAt && now - shakeAt < 700) r.sx = Math.sin((now - shakeAt) / 25) * 2.5;
+  if (at) {
+    const t = (now - at) / 1000, beat = 0.3, b = Math.floor(t / beat), ph = (t % beat) / beat;
+    r.dir = 'down'; r.frame = b % 2 ? 1 : 3; r.flip = b % 2 === 1;
+    r.bob = Math.sin(ph * Math.PI) * 5; r.sq = ph < 0.12 || ph > 0.9 ? 1 : 0; r.sx = (b % 2 ? 1 : -1) * 0.8; r.notes = t;
+  }
+  if (shakeAt && now - shakeAt < 1400) {
+    const left = 1 - (now - shakeAt) / 1400;
+    r.sx = (r.sx || 0) + (Math.floor(now / 40) % 2 ? 1 : -1) * 1.4 * (0.4 + left * 0.6);
+    r.sy = (Math.floor(now / 65) % 2 ? 0.6 : -0.6);
+  }
+  if (pokeAt) {
+    const t = (now - pokeAt) / 1000;
+    if (t < 0.6) r.poke = t < 0.1 ? t / 0.1 : t < 0.45 ? 1 : 1 - (t - 0.45) / 0.15;
+  }
   return r;
 }
 /* ---------- 전시장 라우트: 걸어 다니기(기본) ↔ 목록 ---------- */
@@ -7928,11 +7979,12 @@ function qwStop() {
 function qwMe() {
   const m = QWS.me, l = QWS.look;
   return { qrid: QZ.rid, id: myId(), name: App.isAdmin ? '선생님' : (me()?.name || '친구'), sheet: l.sheet, c: l.c | 0, a: l.a | 0, rank: l.rank | 0,
-    x: m.tx, y: m.ty, dir: m.dir, msg: QWS.msg?.text || '', ok: !!QWS.msg?.ok, msgAt: QWS.msg?.at || 0, at: Date.now() };
+    x: m.tx, y: m.ty, dir: m.dir, msg: QWS.msg?.text || '', ok: !!QWS.msg?.ok, msgAt: QWS.msg?.at || 0, at: Date.now(),
+    dance: QWS.danceAt || 0, pokeTo: QWS.poke?.to || '', pokeAt: QWS.poke?.at || 0 };
 }
 function qwSend(force) {
   if (!QWS.on || !QZ.rid) return;
-  const d = qwMe(), key = [d.x, d.y, d.dir, d.msgAt, d.sheet, d.c, d.a].join(',');
+  const d = qwMe(), key = [d.x, d.y, d.dir, d.msgAt, d.sheet, d.c, d.a, d.dance, d.pokeAt].join(',');
   if (!force && key === QWS.sent) return;
   QWS.sent = key;
   if (DB.mode === 'firebase') DB.fs.setDoc(DB._ref(QZ_COL, qwDoc()), d).catch(e => console.warn(e));
@@ -7951,6 +8003,14 @@ function qwOther(d) {
     if (!d.ok && d.msg) qzFeed(`<b>${esc(d.name)}</b> ${esc(d.msg)}`, 'chat');
   }
   o.msgAt = d.msgAt;
+  if (d.pokeAt && d.pokeAt !== o.pokeAt && Date.now() - d.pokeAt < 8000 && d.pokeTo) {
+    o.pokeShow = Date.now(); if (d.dir) o.dir = o.wantDir = d.dir;
+    setTimeout(() => {
+      if (d.pokeTo === myId()) { QWS.shakeAt = Date.now(); sfx('emote'); qwPoked(d.name || '친구'); }
+      else { const t = [...QWS.others.values()].find(q => q.id === d.pokeTo); if (t) t.shakeAt = Date.now(); }
+    }, 120);
+  }
+  o.pokeAt = d.pokeAt; o.danceAt = d.dance || 0; o.id = d.id;
   Object.assign(o, { name: d.name || '친구', look: { sheet: d.sheet || 'kid1', rank: d.rank | 0, c: d.c | 0, a: d.a | 0 }, at: d.at || Date.now() });
 }
 function qwKey(e, down) {
@@ -7960,7 +8020,39 @@ function qwKey(e, down) {
   if (/^(INPUT|TEXTAREA|SELECT)$/.test(ae?.tagName)) return;
   const k = GKEY[e.key];
   if (k) { e.preventDefault(); if (down) { QWS.keys.add(k); QWS.path = []; } else QWS.keys.delete(k); return; }
-  if (down && e.key === 'Enter') { e.preventDefault(); $('#qzIn')?.focus(); }
+  if (down && e.key === 'Enter') { e.preventDefault(); $('#qzIn')?.focus(); return; }
+  if (down && !e.repeat && /^[zZ]$/.test(e.key)) { qwPoke(); return; }
+  if (down && !e.repeat && /^[xX0]$/.test(e.key)) { qwDance(); }
+}
+const qwOcc = (x, y) => [...QWS.others.values()].some(o => (o.tx === x && o.ty === y) || (o.x === x && o.y === y) || (o.gx === x && o.gy === y));
+function qwPoke() {
+  if (!QWS.on || !QWS.me) return;
+  if (Date.now() - (QWS.poke?.at || 0) < 1500) return;
+  const m = QWS.me, [fx, fy] = GDIR[m.dir];
+  let o = null, bd = 3;
+  QWS.others.forEach(q => { if (q.x === m.x + fx && q.y === m.y + fy) { o = q; bd = -1; } });
+  if (!o) QWS.others.forEach(q => { const d = Math.abs(q.x - m.x) + Math.abs(q.y - m.y); if (d < bd) { bd = d; o = q; } });
+  if (!o || !o.id) { toast('가까이에 친구가 없어요'); return; }
+  const dx = o.x - m.x, dy = o.y - m.y;
+  m.dir = Math.abs(dx) >= Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
+  QWS.danceAt = 0;
+  QWS.poke = { to: o.id, at: Date.now() }; QWS.pokeShow = Date.now();
+  setTimeout(() => { o.shakeAt = Date.now(); }, 120);
+  sfx('emote');
+  qwSend(true);
+}
+function qwDance() {
+  if (!QWS.on || !QWS.me) return;
+  QWS.danceAt = QWS.danceAt ? 0 : Date.now();
+  QWS.keys.clear(); QWS.path = [];
+  if (QWS.danceAt) sfx('emote');
+  qwSend(true);
+}
+function qwPoked(name) {
+  const el = $('#qzPokeN'); if (!el) return;
+  el.innerHTML = `👉 <b>${esc(name)}</b>이(가) 콕 찔렀어요!`;
+  el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
+  clearTimeout(QWS.pokeT); QWS.pokeT = setTimeout(() => el.classList.remove('on'), 2600);
 }
 function qwStep(o, dt) {
   if (o.t < 1) { o.t = Math.min(1, o.t + dt * 6); if (o.t >= 1) { o.x = o.tx; o.y = o.ty; o.step++; return true; } }
@@ -7973,10 +8065,11 @@ function qwUpdate(dt) {
     let want = null;
     for (const k of ['up', 'down', 'left', 'right']) if (QWS.keys.has(k)) want = k;
     if (!want && QWS.path.length) { const [nx, ny] = QWS.path.shift(); want = nx > m.x ? 'right' : nx < m.x ? 'left' : ny > m.y ? 'down' : 'up'; }
+    if (want && QWS.danceAt) { QWS.danceAt = 0; qwSend(true); }
     if (want) {
       m.dir = want;
       const [dx, dy] = GDIR[want], nx = m.x + dx, ny = m.y + dy;
-      if (qwFree(nx, ny)) Object.assign(m, { fx: m.x, fy: m.y, tx: nx, ty: ny, t: 0 }); else { QWS.path = []; qwSoon(); }
+      if (qwFree(nx, ny) && !qwOcc(nx, ny)) Object.assign(m, { fx: m.x, fy: m.y, tx: nx, ty: ny, t: 0 }); else { QWS.path = []; qwSoon(); }
     }
   }
   QWS.others.forEach((o, key) => {
@@ -8017,14 +8110,14 @@ function qwFrame(t) {
   // 사람들(아래쪽이 앞에)
   const list = [];
   const pos = o => { const k = o.t < 1 ? o.t : 1; return [(o.fx + (o.tx - o.fx) * k) * QT, (o.fy + (o.ty - o.fy) * k) * QT]; };
-  QWS.others.forEach(o => list.push({ o, look: o.look, name: o.name, bubble: o.bubble }));
-  list.push({ o: QWS.me, look: QWS.look, name: App.isAdmin ? '선생님' : (me()?.name || ''), bubble: QWS.bubble, mine: true });
+  QWS.others.forEach(o => list.push({ o, look: o.look, name: o.name, bubble: o.bubble, st: gMove(o, o.t >= 1 && o.x === o.gx && o.y === o.gy ? o.danceAt : 0, o.shakeAt, o.pokeShow) }));
+  list.push({ o: QWS.me, look: QWS.look, name: App.isAdmin ? '선생님' : (me()?.name || ''), bubble: QWS.bubble, mine: true, st: gMove(QWS.me, QWS.me.t >= 1 ? QWS.danceAt : 0, QWS.shakeAt, QWS.pokeShow) });
   list.forEach(it => { [it.px, it.py] = pos(it.o); });
   list.sort((a, c) => a.py - c.py).forEach(it => qwPerson(g, it));
   // 이름·말풍선
   const fs = 24;
   list.forEach(it => {
-    const cx = it.px + QT / 2, top = it.py + QT - 80;
+    const cx = it.px + QT / 2, top = it.py + QT - 96;
     g.font = `${fs}px MapleB, Jua, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
     const w = g.measureText(it.name).width + 14;
     g.fillStyle = it.mine ? 'rgba(46,92,196,.92)' : 'rgba(20,14,30,.78)'; g.fillRect(cx - w / 2, top - 32, w, 30);
@@ -8051,10 +8144,8 @@ function qwPerson(g, it) {
   const o = it.o, im = gSheet(it.look), X = it.px + QT / 2, Y = it.py + QT;
   g.fillStyle = 'rgba(20,10,4,.35)'; g.beginPath(); g.ellipse(X, Y - 3, 18, 6, 0, 0, Math.PI * 2); g.fill();
   if (!im) return;
-  const cw = im.width / 4, ch = im.height / 4, k = 2.5, frame = o.t < 1 ? Math.floor((o.step + o.t) * 2) % 4 : 0;
-  g.drawImage(im, frame * cw, GROW[o.dir || 'down'] * ch, cw, ch, X - cw * k / 2, Y - ch * k, cw * k, ch * k);
-  const acc = GACC[it.look.a | 0];
-  if (acc) { g.fillStyle = '#000'; g.font = '22px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(acc, X + (o.dir === 'up' ? 0 : o.dir === 'left' ? -7 : o.dir === 'right' ? 7 : 11), Y - ch * k + 8); }
+  const frame = o.t < 1 ? Math.floor((o.step + o.t) * 2) % 4 : 0;
+  gBody(g, im, it.look, o.dir || 'down', frame, X, Y, 3, 0, it.st || {});
 }
 function qwBubble(g, b, x, y) {
   const fs = 26, text = String(b.text).slice(0, 40);
@@ -8074,7 +8165,7 @@ function qwPointer(e) {
   const r = cv.getBoundingClientRect();
   const wx = (e.clientX - r.left - b.ox) / b.s, wy = (e.clientY - r.top - b.oy) / b.s;
   const tx = Math.floor(wx / QT), ty = Math.floor(wy / QT);
-  if (!qwFree(tx, ty)) return;
+  if (!qwFree(tx, ty) || qwOcc(tx, ty)) return;
   document.activeElement?.blur?.();
   const m = QWS.me;
   if ((tx * QT < QSIDE) !== (m.x * QT < QSIDE)) { Object.assign(m, { x: tx, y: ty, fx: tx, fy: ty, tx, ty, t: 1 }); QWS.path = []; qwSend(false); return; }
@@ -8170,7 +8261,7 @@ function renderQuizRoom(v) {
   v.innerHTML = `<div class="qz">
     <section class="gpanel qzmain">
       <div class="qztop"><button class="gbtn sm qzout" id="qzOut">← 나가기</button><span class="qzround" id="qzRound"></span>${ASSET_URL.qz_clock ? `<img class="qzclk" src="${ASSET_URL.qz_clock}" alt="">` : ''}<div class="qztime" id="qzTime"><i></i><b id="qzSec"></b></div><span class="qzhint" id="qzHint"></span></div>
-      <div class="qzstage"><canvas id="qzWorld"></canvas><canvas id="qzCv" width="1000" height="750"></canvas><div class="qzover" id="qzOver"></div></div>
+      <div class="qzstage"><canvas id="qzWorld"></canvas><canvas id="qzCv" width="1000" height="750"></canvas><div class="qzover" id="qzOver"></div><div class="galpoke" id="qzPokeN"></div><div class="qzacts"><button class="gbtn qzact" type="button" id="qzPokeB" title="찌르기 (Z)">👉</button><button class="gbtn qzact" type="button" id="qzDanceB" title="춤추기 (0)">💃</button></div></div>
       <div class="qztools" id="qzTools"></div>
     </section>
     <aside class="gpanel light qzside">
@@ -8190,6 +8281,8 @@ function renderQuizRoom(v) {
   f.onsubmit = e => { e.preventDefault(); if (ime) return; const t = inp.value.trim(); if (!t) { inp.blur(); return; } inp.value = ''; qwChat(t).catch(handleErr); };
   inp.addEventListener('keydown', e => { if (e.key === 'Escape') inp.blur(); });
   $('#qzWorld', v).addEventListener('pointerdown', qwPointer);
+  $('#qzPokeB', v).onclick = () => { qwPoke(); document.activeElement?.blur?.(); };
+  $('#qzDanceB', v).onclick = () => { qwDance(); document.activeElement?.blur?.(); };
   v.onclick = e => {
     const t = e.target;
     if (t.closest('#qzOut')) { qzExit().catch(handleErr); return; }
