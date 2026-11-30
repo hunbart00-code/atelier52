@@ -1778,6 +1778,15 @@ pre.code{white-space:pre-wrap;overflow-wrap:anywhere}
 .cbwho b{font-size:34px;line-height:1.1;color:#B7800A;text-shadow:0 2px 0 rgba(0,0,0,.12)}
 .cbwho b small{font-size:16px;margin-left:3px}
 .cbbig{font-size:22px;text-align:center;margin:8px 0}
+.tsteps{list-style:none;margin:0 0 12px;padding:0;display:flex;gap:4px;counter-reset:ts}
+.tsteps li{flex:1;min-width:0;position:relative;padding:8px 4px 7px;text-align:center;font-size:13px;line-height:1.25;color:#8a7f6a;background:#efe6d2;border-radius:6px;counter-increment:ts}
+.tsteps li::before{content:counter(ts);display:block;margin:0 auto 3px;width:22px;height:22px;line-height:22px;border-radius:50%;background:#d8ccb2;color:#fff;font-weight:700}
+.tsteps li.done{color:#3f6b3a;background:#dfeccf}.tsteps li.done::before{content:'✓';background:#5f9a4f}
+.tsteps li.now{color:#fff;background:#d9822b;box-shadow:0 0 0 2px #7a3f0c inset;font-weight:700}.tsteps li.now::before{background:#fff;color:#d9822b}
+.tsteps li small{display:block;font-size:11px;opacity:.9;margin-top:2px}
+.refimg{display:block;max-width:100%;max-height:260px;border-radius:8px;margin-top:8px;box-shadow:0 2px 0 rgba(0,0,0,.15)}
+.refpick{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.refpick img{max-height:90px;max-width:140px;border-radius:6px}
+.comm .refthumb{float:right;width:64px;height:64px;object-fit:cover;border-radius:6px;margin:0 0 6px 8px}
 .cbsteps{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px;font-size:var(--t-s);line-height:1.5}
 .cbok,.cbwait,.cbwarn{padding:8px 12px;border-radius:4px;font-size:var(--t-s);line-height:1.45}
 .cbok{background:#E6F4DA;color:#2F5A1A}
@@ -2426,6 +2435,7 @@ function modal({ title, cls = '', render, live = false, onClose, closable = true
       if (i >= 0) MODALS.splice(i, 1);
       wrap.remove();
       if (onClose) onClose();
+      setTimeout(() => { try { autoFlush(); } catch (e) {} }, 400);
     },
   };
   m.setTitle(title || '');
@@ -3100,14 +3110,16 @@ DB._localPut = async function (col, id, data) {
 
 /* ================= 앱 본체 · 로그인 · 화면 전환 ================= */
 const DEFAULT_SETTINGS = {
-  minPrice: 50, maxPrice: 2000,
+  minPrice: 50, maxPrice: 50000,
   printFees: { sticker: 200, photocard: 300, postcard: 500 },
   adminPin: '', adminPinOn: false,
   classbudUrl: 'https://soopeh.com/classroom',   // 학생 「클래스벗 열기」 주소
 };
 function S() {
   const c = DB.get('settings', 'config') || {};
-  return { ...DEFAULT_SETTINGS, ...c, printFees: { ...DEFAULT_SETTINGS.printFees, ...(c.printFees || {}) } };
+  const o = { ...DEFAULT_SETTINGS, ...c, printFees: { ...DEFAULT_SETTINGS.printFees, ...(c.printFees || {}) } };
+  if (!(o.maxPrice > 3000)) o.maxPrice = DEFAULT_SETTINGS.maxPrice;   // 예전 최대(2천·3천) → 5만
+  return o;
 }
 
 const App = {
@@ -4782,7 +4794,7 @@ function renderCommission(v) {
     const subs = c.submissions || [];
     return `<div class="card comm ${s.key === 'closed' ? 'closed' : ''}" data-comm="${c.id}">${ASSET_URL.envelope ? `<img class="env" src="${ASSET_URL.envelope}" alt="" draggable="false">` : ''}
       <div class="row"><span class="badge ${s.cls}">${s.label}</span><span class="badge line">${c.aspectRatio}</span>${c.requesterId === id ? '<span class="badge">내 주문</span>' : ''}${subs.some(x => x.artistId === id) ? '<span class="badge green">내가 그려 줌</span>' : ''}</div>
-      <h3>${esc(c.title)}</h3><div class="desc">${esc(c.description)}</div>
+      <h3>${esc(c.title)}</h3>${c.refImg ? `<img class="refthumb" src="${imgSrc(c.refImg)}" alt="" draggable="false">` : ''}<div class="desc">${esc(c.description)}</div>
       <div class="row" style="margin-top:auto"><span class="reward">${fmt(c.reward)} <small style="font-size:13px">수페</small></span><span class="spacer"></span>
         <span class="hint">${esc(c.requesterName)} 주문 · 그려 준 그림 ${subs.length}개 · ${s.key === 'open' ? `<span data-cd="${c.deadline}">${timeLeft(c.deadline)}</span>` : fmtDate(c.deadline, false) + ' 마감'}</span></div>
     </div>`;
@@ -4796,13 +4808,14 @@ function renderCommission(v) {
 
 function openNewCommission() {
   const set = S();
-  const st = { aspect: '4:3', dur: '3d' };
+  const st = { aspect: '4:3', dur: '3d', ref: '' };
   modal({
     title: '그림 주문 올리기', cls: 'mid',
     render(m) {
       m.body.innerHTML = `
         <div class="field"><label for="cmTitle">어떤 그림을 원해요?</label><input class="input" id="cmTitle" maxlength="40" placeholder="예: 우주복 입은 우리 집 고양이"></div>
         <div class="field"><label for="cmDesc">더 자세히 (색깔, 배경 등)</label><textarea class="input" id="cmDesc" maxlength="200" placeholder="예: 배경은 보라색 은하수였으면 좋겠어요"></textarea></div>
+        <div class="field"><label>예시 사진</label><div class="refpick">${st.ref ? `<img src="${st.ref}" alt="예시 사진"><button class="btn sm ghost" type="button" id="cmRefX">빼기</button>` : ''}<label class="btn sm" for="cmRef">📷 ${st.ref ? '바꾸기' : '사진 넣기'}</label><input id="cmRef" type="file" accept="image/*" hidden></div></div>
         <div class="row" style="align-items:flex-start">
           <div class="field"><label>그림 모양</label><div class="seg" id="cmAsp"><button data-a="4:3" class="${st.aspect === '4:3' ? 'on' : ''}">가로</button><button data-a="3:4" class="${st.aspect === '3:4' ? 'on' : ''}">세로</button><button data-a="1:1" class="${st.aspect === '1:1' ? 'on' : ''}">정사각형</button></div></div>
           <div class="field" style="flex:1"><label for="cmReward">그려 준 친구에게 줄 수페</label><input class="input" id="cmReward" type="number" min="${set.minPrice}" max="${set.maxPrice}" value="${Math.max(set.minPrice, Math.min(500, set.maxPrice))}"></div>
@@ -4812,6 +4825,12 @@ function openNewCommission() {
       m.setFoot('<button class="btn" data-a="no">취소</button><button class="btn primary lg" data-a="yes">주문 올리기</button>');
       $('#cmAsp', m.el).onclick = e => { const b = e.target.closest('[data-a]'); if (b) { st.aspect = b.dataset.a; m.refresh(); } };
       $('#cmDur', m.el).onchange = e => { st.dur = e.target.value; m.refresh(); };
+      $('#cmRef', m.el).onchange = async e => {
+        const f = e.target.files && e.target.files[0]; if (!f) return;
+        try { const im = await loadImage(await readFile(f)); st.ref = compressCanvas(im, { maxSide: 720, maxBytes: 140 * 1024 }); m.refresh(); }
+        catch (err) { handleErr(err); }
+      };
+      const rx = $('#cmRefX', m.el); if (rx) rx.onclick = () => { st.ref = ''; m.refresh(); };
       m.foot.onclick = async e => {
         const a = e.target.closest('[data-a]')?.dataset.a;
         if (a === 'no') return m.close();
@@ -4827,11 +4846,12 @@ function openNewCommission() {
           if (!deadline || isNaN(deadline) || deadline < now() + 10 * 60e3) throw UErr('마감은 지금부터 10분 뒤 이후로 정해 주세요');
           const cid = uid('cm_');
           await DB.set('commissions', cid, {
-            requesterId: u.id, requesterName: u.name, title, description: desc, aspectRatio: st.aspect, reward, deadline,
+            requesterId: u.id, requesterName: u.name, title, description: desc, aspectRatio: st.aspect, reward, deadline, refImg: st.ref || null,
             status: 'open', winnerSubId: null, submissions: [], createdAt: now(),
           });
-          m.close(); sfx('paper'); toast('주문을 올렸어요! 친구가 그려 내면 바로 알려 줘요', 'gold');
+          m.close(); sfx('paper'); toast('주문을 올렸어요!', 'gold');
           App.ui.cm.filter = 'mine'; App.ui.cm.sel = cid; go('commission');
+          setTimeout(() => openCommDetail(cid), 300);
         } catch (err) { handleErr(err); }
       };
     },
@@ -4851,12 +4871,12 @@ function openCommDetail(cid) {
       const mySub = subs.find(x => x.artistId === id);
       const canSubmit = !App.isAdmin && !isReq && c.status === 'open' && now() < c.deadline;
       const settled = c.status === 'closed';
-      m.body.innerHTML = `
+      m.body.innerHTML = `${tradeBar(c)}
         <div class="row"><span class="badge ${s.cls}">${s.label}</span><span class="badge line">${ratioLabel(c.aspectRatio)} 그림</span></div>
         <h2 class="serif" style="margin:10px 0 4px;font-size:26px">${esc(c.title)}</h2>
         <div class="hint">주문한 사람 <b>${esc(c.requesterName)}</b> · 마감 ${fmtDate(c.deadline)} ${s.key === 'open' ? `(<span data-cd="${c.deadline}">${timeLeft(c.deadline)}</span>)` : ''}</div>
         <div class="row" style="margin:14px 0;align-items:stretch">
-          <div class="pricebox" style="margin:0;flex:1;min-width:240px"><div class="hint">이런 그림을 원해요</div><div style="white-space:pre-wrap">${esc(c.description) || '<span class="muted">(설명 없음)</span>'}</div></div>
+          <div class="pricebox" style="margin:0;flex:1;min-width:240px"><div class="hint">이런 그림을 원해요</div><div style="white-space:pre-wrap">${esc(c.description) || '<span class="muted">(설명 없음)</span>'}</div>${c.refImg ? `<img class="refimg" src="${imgSrc(c.refImg)}" alt="예시 사진" draggable="false">` : ''}</div>
           <div class="pricebox" style="margin:0"><div class="hint">그려 주면 받는 수페</div><div class="big gold">${fmt(c.reward)}<small>수페</small></div></div>
         </div>
         ${canSubmit ? `<div class="card" style="padding:14px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:6px">
@@ -5891,12 +5911,13 @@ function cbPayModal(txId) {
       const to = cbToName(t);
       m.setTitle(payer ? (print ? '💸 클래스벗으로 인쇄비 내기' : '💸 클래스벗으로 수페 보내기') : '💰 클래스벗에서 받았는지 확인');
       const what = print ? `「${esc(t.artTitle)}」 ${GOODS[t.goodsType]?.short || '굿즈'} 인쇄비` : `「${esc(t.artTitle)}」 주문`;
+      const cm = t.type === 'commission' && DB.get('commissions', t.refId), bar = cm ? tradeBar(cm) : '';
       if (t.status !== 'pending') {
-        m.body.innerHTML = `<div class="cbbox done"><div class="cbbig">${t.status === 'settled' ? '✅ 끝났어요!' : '❌ 취소된 거래예요'}</div>
+        m.body.innerHTML = `${bar}<div class="cbbox done"><div class="cbbig">${t.status === 'settled' ? '✅ 끝났어요!' : '❌ 취소된 거래예요'}</div>
           <div class="hint">${what} · ${esc(t.fromName)} → ${esc(to)} · ${fmt(t.amount)}수페</div></div>`;
         m.setFoot('<button class="btn primary" data-cb="close">닫기</button>');
       } else if (payer) {
-        m.body.innerHTML = `<div class="cbbox">
+        m.body.innerHTML = `${bar}<div class="cbbox">
           <div class="cbwho"><span>${esc(to)}에게</span><b>${fmt(t.amount)}<small>수페</small></b></div>
           <div class="hint" style="text-align:center">${what}</div>
           <ol class="cbsteps">
@@ -5909,7 +5930,7 @@ function cbPayModal(txId) {
         </div>`;
         m.setFoot(`<button class="btn" data-cb="close">나중에</button><button class="btn" data-cb="open">🏦 클래스벗 열기</button>${t.sentAt ? '' : `<button class="btn primary" data-cb="sent">✓ ${print ? '냈어요' : '보냈어요'}</button>`}`);
       } else if (payee) {
-        m.body.innerHTML = `<div class="cbbox">
+        m.body.innerHTML = `${bar}<div class="cbbox">
           <div class="cbwho"><span>${esc(t.fromName)}이(가) 나에게</span><b>${fmt(t.amount)}<small>수페</small></b></div>
           <div class="hint" style="text-align:center">${what} · 내 그림이 뽑혔어요!</div>
           <div class="${t.sentAt ? 'cbok' : 'cbwait'}">${t.sentAt ? `${esc(t.fromName)}이(가) ${cbTime(t.sentAt)}에 「보냈어요」를 눌렀어요` : `${esc(t.fromName)}이(가) 아직 「보냈어요」를 안 눌렀어요`}</div>
@@ -6742,6 +6763,46 @@ function sfxInit() {
   }, { capture: true, passive: true });
 }
 
+/* ================= 주문 → 수주 거래 단계 막대 =================
+ * ① 주문 ② 그려 내기 ③ 고르기 ④ 수페 보내기 ⑤ 받았는지 확인 ⑥ 끝 — 지금 단계에 누가 할 차례인지 함께 보여 줘요
+ */
+function tradeStep(c) {
+  const tx = DB.list('transactions').find(t => t.type === 'commission' && t.refId === c.id && t.status !== 'cancelled');
+  if (c.status === 'closed' || (tx && tx.status === 'settled')) return { n: 6, tx };
+  if (c.status === 'pending_tx') return { n: tx && tx.sentAt ? 5 : 4, tx };
+  return { n: (c.submissions || []).length ? 3 : 2, tx };
+}
+function tradeBar(c) {
+  const { n, tx } = tradeStep(c), id = myId(), req = c.requesterId === id;
+  const win = (c.submissions || []).find(s => s.subId === c.winnerSubId);
+  const who = { 2: '그리는 친구들', 3: req ? '내 차례' : esc(c.requesterName), 4: req ? '내 차례' : esc(c.requesterName),
+    5: win && win.artistId === id ? '내 차례' : esc((tx && tx.toName) || (win && win.artistName) || '') };
+  const names = ['주문', '그려 내기', '고르기', '수페 보내기', '받았는지 확인', '끝'];
+  return `<ol class="tsteps">${names.map((t, i) => { const k = i + 1, cls = k < n || n === 6 ? 'done' : k === n ? 'now' : '';
+    return `<li class="${cls}">${t}${k === n && who[k] ? `<small>${who[k]}</small>` : ''}</li>`; }).join('')}</ol>`;
+}
+/* 할 일이 생기면 우편함을 안 봐도 그 창이 바로 떠요. 그림 그리는 중·그림 맞히기·다른 창이 열려 있으면 끝난 뒤에 */
+function autoBusy() { return !!(ST && ST.el) || (typeof QZ !== 'undefined' && QZ.on) || MODALS.length > 0; }
+function autoOpen(job) {
+  App._autoQ = App._autoQ || [];
+  if (autoBusy()) { if (!App._autoQ.some(j => j.key === job.key)) App._autoQ.push(job); return false; }
+  try { job.run(); } catch (e) { handleErr(e); }
+  return true;
+}
+function autoFlush() {
+  if (!App._autoQ || !App._autoQ.length || autoBusy() || !App.user || App.isAdmin) return;
+  const todos = myTodos();
+  while (App._autoQ.length) {
+    const j = App._autoQ.shift();
+    if (j.todo && !todos.some(t => t.key === j.key)) continue;   // 그새 끝난 일
+    if (j.ref && todoShowing(j.ref)) continue;
+    popClear(j.ref);
+    try { j.run(); } catch (e) { handleErr(e); }
+    return;
+  }
+}
+setInterval(autoFlush, 1500);
+
 /* ================= 할 일 우편함 + 실시간 알림 카드 =================
  * 거래에서 내가 눌러야 하는 것(그림 고르기 · 수페 보내기 · 받았는지 확인)을
  * 어느 화면에 있든 위쪽 알림 카드와 우편함(꼭대기 줄)으로 바로 보여 주고, 누르면 그 창이 바로 열려요.
@@ -6816,7 +6877,7 @@ function todoSnapshot() {
   const id = myId();
   App._todoSeen = new Set(myTodos().map(t => t.key));
   App._evSeen = new Set();
-  DB.list('transactions').forEach(t => { if (t.toUid === id) App._evSeen.add('tx:' + t.id); });
+  DB.list('transactions').forEach(t => { if (t.toUid === id) App._evSeen.add('tx:' + t.id); if (t.status === 'settled') App._evSeen.add('done:' + t.id); });
   DB.list('commissions').forEach(c => App._evSeen.add('cm:' + c.id));
 }
 function todoWatch() {
@@ -6826,13 +6887,18 @@ function todoWatch() {
     if (App._todoSeen.has(t.key)) return;
     App._todoSeen.add(t.key);
     if (todoShowing(t.ref)) return;
-    popNote({ ic: t.ic, html: t.text, btn: t.btn, run: t.run, cls: 'act', ref: t.ref });
+    if (!autoOpen({ key: t.key, ref: t.ref, run: t.run, todo: true })) popNote({ ic: t.ic, html: t.text, btn: t.btn, run: t.run, cls: 'act', ref: t.ref });
   });
   DB.list('transactions').forEach(t => {   // 내 그림이 뽑혔어요
     if (t.toUid !== id || t.type !== 'commission' || App._evSeen.has('tx:' + t.id)) return;
     App._evSeen.add('tx:' + t.id);
-    if (t.status === 'pending' && !t.sentAt && !todoShowing('tx:' + t.id))
+    if (t.status === 'pending' && !t.sentAt && !todoShowing('tx:' + t.id) && !autoOpen({ key: 'won:' + t.id, ref: 'tx:' + t.id, run: () => cbPayModal(t.id) }))
       popNote({ ic: 'lv3', html: `🎉 「${esc(t.artTitle)}」 내 그림이 뽑혔어요!<small>${esc(t.fromName)}이(가) ${fmt(t.amount)}수페를 보내요</small>`, btn: '보기', run: () => cbPayModal(t.id), cls: 'gold', ms: 12000, ref: 'tx:' + t.id, snd: 'win' });
+  });
+  DB.list('transactions').forEach(t => {   // 내가 보낸 수페를 친구가 받았어요 → 끝 창
+    if (t.fromUid !== id || t.type !== 'commission' || t.status !== 'settled' || App._evSeen.has('done:' + t.id)) return;
+    App._evSeen.add('done:' + t.id);
+    if (!todoShowing('tx:' + t.id)) autoOpen({ key: 'done:' + t.id, ref: 'tx:' + t.id, run: () => cbPayModal(t.id) });
   });
   DB.list('commissions').forEach(c => {   // 친구가 새 주문을 올렸어요
     if (App._evSeen.has('cm:' + c.id)) return;
