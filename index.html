@@ -6338,7 +6338,7 @@ function gSheet(look) {
 }
 const GRANKC = { 0: '#2E3A4E', 1: 'rgba(20,14,30,.75)', 2: '#3E5CC4', 3: '#B7800A', 4: '#6E48B8' };
 const GROW = { down: 0, left: 1, right: 2, up: 3 };
-const gSegs = n => Math.max(2, Math.ceil(n / GPER));   // 그림이 적어도 넓게(두 칸 이상)
+const gSegs = n => Math.max(6, Math.ceil(n / GPER));   // 반 친구들이 다 들어와도 넉넉하게(여섯 칸 이상)
 
 /* ---------- 전시실 하나 만들기 ---------- */
 function galRoom(idx, arts) {
@@ -6357,7 +6357,11 @@ function galRoom(idx, arts) {
   const npc = { ...T.npc, dir: 'down' }; solid[npc.y][npc.x] = true;
   const total = k * GPER;   // 그림이 자리보다 적으면 홀 전체에 고르게 띄워 걸기
   const spots = arts.map((art, i) => { const j = arts.length >= total ? i : Math.floor(i * total / arts.length); return { art, cx: Math.floor(j / GPER) * T.seg * GT + T.slots[j % GPER], idx: i }; });
-  return { W, H, k, idx: 0, n: 1, solid, deco, npc, spots, start: { x: 7, y: 12 } };
+  // 들어오는 자리: 입구 근처 빈 바닥 중 아무 데나(다 같이 한 칸에 겹치지 않게)
+  const free = [];
+  for (let y = 6; y <= 12; y++) for (let x = 2; x < Math.min(W - 2, T.seg * 2); x++) if (!solid[y][x]) free.push({ x, y });
+  const start = free.length ? free[Math.floor(Math.random() * free.length)] : { x: 7, y: 12 };
+  return { W, H, k, idx: 0, n: 1, solid, deco, npc, spots, start };
 }
 /** 그림 자리(도트 좌표): 3:4는 24×32, 1:1은 28×28 — 벽지·몰딩 위에 걸어요 */
 function galArtRect(s) {
