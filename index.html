@@ -1869,6 +1869,27 @@ body.game #view>.galwrap{flex:1 1 auto;min-height:0}
 .galchat:not(.open) input,.galchat:not(.open) #galChatSend{display:none}
 @media (pointer:coarse),(max-width:900px){ .galchat:not(.open){left:auto;right:10px;width:auto} }
 
+/* 찌르기 · 춤추기 단추(감정 단추 왼쪽) */
+.galacts{position:absolute;right:126px;bottom:12px;z-index:3;display:flex;gap:6px}
+.galacts button{width:48px;height:44px;font-size:22px;padding:0;cursor:pointer}
+.galwrap.talking .galacts{display:none}
+.galpoke{position:absolute;left:50%;top:64px;transform:translate(-50%,-10px);z-index:5;padding:8px 16px;background:#FFF7E6;border:4px solid #2A1C14;border-bottom-width:7px;color:#2A1C14;font:18px MapleB,Jua,sans-serif;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+.galpoke.on{opacity:1;transform:translate(-50%,0);animation:gpoke .35s 2}
+.galpoke b{color:#C2410C}
+@keyframes gpoke{25%{margin-left:-6px}75%{margin-left:6px}}
+/* 꾸미기 창 */
+.dress{display:grid;grid-template-columns:200px 1fr;gap:18px;align-items:start}
+.dress .pv{display:grid;place-items:center;background:#EDE3D6;border:4px solid #2A1C14;height:240px}
+.dress .pv canvas{image-rendering:pixelated;width:168px;height:222px}
+.dress h4{margin:4px 0 8px;font-size:16px}
+.dress .opts{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.dress .opts button{display:grid;place-items:center;width:60px;height:64px;padding:0;background:#F1EBE3;border:3px solid #A79A8C;cursor:pointer;font-size:24px}
+.dress .opts button.on{border-color:#2A1C14;background:#F6C431;box-shadow:0 0 0 3px #F6C431}
+.dress .opts button canvas{image-rendering:pixelated;width:42px;height:46px}
+.dress .opts.col button{width:44px;height:44px}
+.dress .opts.col button i{display:block;width:26px;height:26px;border:3px solid #2A1C14;border-radius:50%}
+@media (max-width:599px){ .dress{grid-template-columns:1fr} .dress .pv{height:200px} }
+@media (pointer:coarse),(max-width:900px){ .galacts{bottom:auto;top:70px;right:122px} }
 /* 감정 풍선 단추(채팅 단추 왼쪽) */
 .galemo{position:absolute;right:70px;bottom:12px;z-index:3}
 .galemo>button{width:48px;height:44px;font-size:22px;padding:0;cursor:pointer}
@@ -1881,7 +1902,7 @@ body.game #view>.galwrap{flex:1 1 auto;min-height:0}
 @media (pointer:coarse),(max-width:900px){ .galemo{bottom:auto;top:70px;right:66px} .galemopal{bottom:auto;top:52px} }
 
 /* 넓은 화면: 위쪽 그림을 가리지 않게 알림·목록 단추는 아래 왼쪽으로 */
-@media (pointer:fine) and (min-width:901px){ .galhud{top:auto !important;bottom:12px;right:150px !important} }
+@media (pointer:fine) and (min-width:901px){ .galhud{top:auto !important;bottom:12px;right:258px !important} }
 
 /* tools/plskin.py 로 만든 PixelLab 도트 UI (직접 고치지 말고 다시 만드세요) */
 :root{
@@ -2035,8 +2056,8 @@ html:root:root:root body .gmnext{display:block;margin:0 auto;text-align:center;c
 html:root:root:root body .gmchoices button{color:#fff !important;text-shadow:2px 2px 0 rgba(0,0,0,.55) !important}
 html:root:root:root body .gmchoices button.on{background:rgba(255,255,255,.16) !important;outline:1px solid rgba(255,255,255,.55) !important}
 html:root:root:root body .galchat input{border:6px solid transparent !important;border-radius:0 !important;border-image:var(--pl-inset-l) 7 fill / 14px / 0 stretch !important;background:none !important;box-shadow:none !important;padding:6px 12px !important;image-rendering:pixelated}
-html:root:root:root body :is(.galchat button,.galemo>button){border:6px solid transparent !important;border-radius:0 !important;border-image:var(--pl-btn-y) 5 6 6 6 fill / 10px 12px 12px 12px / 0 stretch !important;background:none !important;box-shadow:none !important;image-rendering:pixelated}
-html:root:root:root body :is(.galchat button,.galemo>button):active{border-image-source:var(--pl-btnp-y) !important;transform:translateY(2px)}
+html:root:root:root body :is(.galchat button,.galemo>button,.galacts>button){border:6px solid transparent !important;border-radius:0 !important;border-image:var(--pl-btn-y) 5 6 6 6 fill / 10px 12px 12px 12px / 0 stretch !important;background:none !important;box-shadow:none !important;image-rendering:pixelated}
+html:root:root:root body :is(.galchat button,.galemo>button,.galacts>button):active{border-image-source:var(--pl-btnp-y) !important;transform:translateY(2px)}
 html:root:root:root body .modal-head{border:0 solid transparent !important;border-image:var(--pl-bar) 8 10 8 10 fill / 16px 20px 16px 20px / 0 stretch !important;background:none !important;box-shadow:none !important;image-rendering:pixelated}
 
 
@@ -2243,6 +2264,32 @@ html:root:root:root:root body .qzside{height:auto;min-height:0;padding:12px 12px
 .qzguess .gbtn{flex:none;white-space:nowrap;padding-left:12px;padding-right:12px}
 .qzguess.off{opacity:.5}
 .qzguess.off .gbtn{pointer-events:none}
+/* 그림 맞히기 방 고르기 */
+.qz.qzlob{grid-template-columns:1fr}
+html:root:root:root:root body .qzstage #qzWorld{position:absolute;inset:0;margin:0;width:100% !important;height:100% !important;display:block;image-rendering:pixelated;cursor:pointer;background:none !important;border:0 !important;box-shadow:none !important;z-index:0}
+html:root:root:root:root body .qzstage #qzCv{position:absolute;inset:0;margin:auto;z-index:1}
+html:root:root:root:root body .qzover{z-index:2}
+.qzf.chat{color:#EDE3D6}.qzf.chat b{color:#9FD0FF}.qzf.chat.me b{color:#F6C431}
+@media (max-width:900px),(orientation:portrait){ html:root:root:root:root body .qzstage{aspect-ratio:1600/750;width:100%;height:auto;flex:none} }
+.qzlist{display:flex;flex-direction:column;gap:12px;padding:16px;min-height:0}
+.qzlhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;color:#FFF7E6;font-family:'MapleB','Jua',var(--sans)}
+.qzlhead h3{margin:0;font-size:24px;text-shadow:0 2px 0 rgba(0,0,0,.4);display:flex;align-items:center;gap:8px}
+.qzlhead h3 img{width:40px;height:40px;image-rendering:pixelated}
+.qzlhead input{flex:0 1 220px;min-width:120px;font-size:17px;padding:8px 10px;border:4px solid #2A1C14;background:#fff;font-family:'MapleB','Jua',var(--sans)}
+.qzrooms{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;overflow-y:auto;min-height:0;align-content:start}
+.qzroom{position:relative;display:flex !important;flex-direction:column;align-items:flex-start !important;justify-content:flex-start !important;gap:6px;text-align:left;padding:14px 16px;background:#F1EBE3;border:5px solid #2A1C14;border-bottom-width:9px;cursor:pointer;font-family:'MapleB','Jua',var(--sans);color:#2A1C14}
+.qzroom:hover{background:#FFF7E6;transform:translateY(-2px)}
+.qzroom:active{transform:translateY(2px)}
+.qzroom b{font-size:19px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-right:26px}
+.qzroom .st{display:flex;align-self:stretch;gap:8px;align-items:center;font-size:14px;color:#5A4636}
+.qzroom .st i{font-style:normal;padding:1px 8px;background:#9BE15D;border:2px solid #2A1C14}
+.qzroom .st i.on{background:#F6C431}
+.qzroom .st i.full{background:#C9B9A8}
+.qzroom small{font-size:13px;color:#7A6656;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qzroom.full{opacity:.6;cursor:default}
+.qzroom .x{position:absolute;right:6px;top:6px;width:28px;height:28px;padding:0;border:3px solid #2A1C14;background:#E8342A;color:#fff;font-size:16px;line-height:1;cursor:pointer}
+.qzlempty{padding:40px 10px;text-align:center;color:#FFF7E6;font-size:18px;font-family:'MapleB','Jua',var(--sans);opacity:.85}
+.qzout{flex:none}
 @media (max-width:900px),(orientation:portrait){
   .qz{grid-template-columns:1fr;gap:10px}
   body.game #view>.qz{flex:none}
@@ -2281,6 +2328,41 @@ html:root:root:root:root body .qzside{height:auto;min-height:0;padding:12px 12px
 .bdpop{width:34px;height:34px;vertical-align:middle;image-rendering:pixelated;margin-right:4px}
 .pcard .pbadges{margin-top:6px}
 
+
+/* ===== 크롬북에서 글자가 칸 밖으로 나가지 않게 ===== */
+@media (min-width:761px){
+  html:root:root:root:root body .gnav a{height:66px !important;padding:5px 12px 13px !important;justify-content:center}
+  html:root:root:root:root body .gnav a img{width:28px !important;height:28px !important}
+  html:root:root:root:root body .gnav a span{line-height:1.05;margin-top:2px}
+}
+html:root:root:root:root body .dtitle h2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+html:root:root:root:root body .gsplit>.gpanel.light{overflow-y:auto}
+html:root:root:root:root body .dtext{overflow-wrap:anywhere}
+html:root:root:root:root body .slot .lbl{bottom:12px;left:10px;right:10px}
+/* 새 소식: 어두운 나무 단추 위 글씨는 밝게 */
+html:root:root:root:root body .pcard .al.go{padding:14px 14px 16px !important}
+html:root:root:root:root body .pcard .al.go p{color:#FFF6E2 !important;text-shadow:0 2px 0 rgba(0,0,0,.55)}
+html:root:root:root:root body .pcard .al.go p b{color:#FFD45C !important}
+html:root:root:root:root body .pcard .al.go small{color:#FFD9A0 !important}
+html:root:root:root:root body .pcard .al.go em{color:#FFD45C !important}
+html:root:root:root:root body .lnews .al.go p{color:#FFF6E2 !important}
+html:root:root:root:root body .alerts{padding-top:6px}
+html:root:root:root:root body .pname b{line-height:1.35 !important;padding-bottom:2px}
+/* 우리 반 관리 · 공지 · 화면 멈춤 */
+.cctl .cbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cctl .cnote{background:#FFF7E0;border:2px solid #E8C86A;padding:8px 10px;margin-bottom:8px}
+.cctl .cnote p{margin:4px 0;white-space:pre-wrap}
+.cctl .mutes{display:flex;flex-wrap:wrap;gap:6px}
+.cctl .mutes .chip.on{background:#FFD9D0;border-color:#C2410C}
+.cctl textarea{width:100%;margin-bottom:8px}
+.tpick{display:flex;flex-direction:column;gap:10px}
+.noticebox{font-size:20px;line-height:1.6;white-space:normal;padding:6px 4px;word-break:keep-all;overflow-wrap:anywhere}
+#classLock{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:rgba(14,10,24,.92);color:#FFF3D6;font-family:MapleB,Jua,sans-serif;text-align:center}
+#classLock b{display:block;font-size:80px}
+#classLock p{margin:10px 0 4px;font-size:44px}
+#classLock small{font-size:22px;opacity:.8}
+html:root:root:root:root body .gtitle{line-height:1.25 !important;padding-bottom:16px !important}
+html:root:root:root:root body .gtitle::after{height:8px !important;border-width:3px !important}
 </style>
 </head>
 <body>
@@ -2307,11 +2389,13 @@ const LS = (() => {
     getItem(k) { try { if (ok) return window.localStorage.getItem(k); } catch (e) {} return k in mem ? mem[k] : null; },
     setItem(k, v) { mem[k] = String(v); try { if (ok) window.localStorage.setItem(k, String(v)); } catch (e) {} },
     removeItem(k) { delete mem[k]; try { if (ok) window.localStorage.removeItem(k); } catch (e) {} },
+    keys() { try { if (ok) return Object.keys(window.localStorage); } catch (e) {} return Object.keys(mem); },
   };
 })();
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const tcut = (t, n) => { const a = [...String(t || '')]; return a.length > n ? a.slice(0, n).join('') + '…' : a.join(''); };
 const uid = (p = '') => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 const now = () => Date.now();
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -3122,6 +3206,7 @@ function S() {
   return o;
 }
 
+const BOOT_AT = Date.now();
 const App = {
   user: null,          // 학생 users 문서 (관리자면 {id:'admin'})
   isAdmin: false,
@@ -3144,7 +3229,7 @@ function freshUI() {
 }
 App.ui = freshUI();
 const ROUTES = {
-  home: { ko: '🏠 처음 화면', student: true, admin: false, deps: ['artworks', 'transactions', 'commissions', 'users'] },
+  home: { ko: '🏠 처음 화면', student: true, admin: false, deps: ['artworks', 'transactions', 'commissions', 'users', 'settings'] },
   commission: { ko: '✉️ 그림 주문', student: true, admin: true, deps: ['commissions', 'commSubs', 'users'] },
   atelier: { ko: '🎨 내 작업실', student: true, admin: false, deps: ['artworks', 'transactions', 'printQueue', 'users', 'commissions'] },
   exhibition: { ko: '🖼️ 전시장', student: true, admin: true, deps: ['artworks', 'users'] },
@@ -3187,15 +3272,17 @@ async function boot() {
   renderAll();
 }
 
-async function enterAs(user, admin, silent = false) {
+async function enterAs(user, admin, silent = false, tname = '') {
   App.isAdmin = admin;
-  App.user = admin ? { id: 'admin', name: '선생님', role: 'admin' } : user;
+  App.user = admin ? { id: 'admin', name: tname || '선생님', role: 'admin' } : user;
+  App.enterAt = Date.now();
   if (location.hash) history.replaceState(null, '', location.pathname + location.search);   // 들어오면 언제나 처음 화면부터
   App._txSeen = null; App._bidSeen = null;
   App.ui = freshUI();
   if (DB.mode === 'firebase') await DB.watch('printQueue', admin ? null : ['ownerUid', user.id]);
   snapshotSeen();
   if (!admin) { setTimeout(checkRankUp, 600); maybeShowGuide(); retireOldSales(user.id); }
+  setTimeout(classCtl, 900);
 }
 /** 예전 '그림 팔기'로 걸어 둔 그림은 작업실로 되돌려요 (이제는 주문받아 그리는 것만 해요) */
 function retireOldSales(uidv) {
@@ -3214,6 +3301,7 @@ function logout() {
 
 /* ---------- 실시간 반영 ---------- */
 function onData(cols) {
+  if (cols.has('settings') || cols.has('users')) classCtl();
   if (!App.user) { if (cols.has('users') || cols.has('settings')) renderAll(); return; }
   if (!App.isAdmin && !DB.get('users', App.user.id)) { logout(); toast('학생 명단이 바뀌어 로그아웃되었어요', 'err'); return; }
   if (!App.isAdmin) App.user = DB.get('users', App.user.id);
@@ -3420,6 +3508,18 @@ function renderLogin(root) {
     if (b) { const u = DB.get('users', b.dataset.uid); if (u && await studentPin(u)) { await enterAs(DB.get('users', u.id) || u, false); renderAll(); } return; }
     if (e.target.closest('#teacherBtn')) {
       const set = S();
+      const ts = (set.teachers || []).filter(t => t && t.name && t.pin);
+      if (ts.length) {
+        const pick = await teacherPick(ts);
+        if (pick === null) return;
+        if (pick !== 'main') {
+          const t = ts.find(x => x.id === pick); if (!t) return;
+          const ok = await pinPrompt({ title: t.name, check: async p => p === t.pin || '틀렸어요' });
+          if (!ok) return;
+          await enterAs(null, true, false, t.name); App.ui.of.tab = 'class'; location.hash = 'office'; renderAll();
+          return;
+        }
+      }
       if (!set.adminPin) {
         const p = await newPin('선생님');
         if (!p) return;
@@ -3428,9 +3528,22 @@ function renderLogin(root) {
         const ok = await pinPrompt({ title: '선생님', check: async p => p === S().adminPin || '틀렸어요' });
         if (!ok) return;
       }
-      await enterAs(null, true); App.ui.of.tab = 'settle'; location.hash = 'office'; renderAll();
+      await enterAs(null, true); App.ui.of.tab = 'class'; location.hash = 'office'; renderAll();
     }
   };
+}
+/** 선생님 고르기(교사 계정이 있을 때) */
+function teacherPick(ts) {
+  return new Promise(res => {
+    let done = false;
+    modal({
+      title: '선생님 입장', cls: 'sm', onClose: () => { if (!done) res(null); },
+      render(m) {
+        m.body.innerHTML = `<div class="tpick">${ts.map(t => `<button class="btn lg" data-tp="${t.id}">👩‍🏫 ${esc(t.name)}</button>`).join('')}<button class="btn lg ghost" data-tp="main">담임 선생님</button></div>`;
+        m.body.onclick = e => { const b = e.target.closest('[data-tp]'); if (!b) return; done = true; m.close(); res(b.dataset.tp); };
+      },
+    });
+  });
 }
 /** 새 비밀번호: 두 번 눌러 맞으면 정해져요 */
 async function newPin(title) {
@@ -4806,24 +4919,28 @@ function renderCommission(v) {
   };
 }
 
-function openNewCommission() {
+function openNewCommission(editId) {
   const set = S();
-  const st = { aspect: '4:3', dur: '3d', ref: '' };
+  const ec = editId ? DB.get('commissions', editId) : null;
+  if (editId && (!ec || ec.status !== 'open')) { toast('이미 그림을 고른 주문은 고칠 수 없어요', 'err'); return; }
+  const lockAsp = !!(ec && (ec.submissions || []).length);
+  const st = ec ? { aspect: ec.aspectRatio, dur: 'keep', ref: ec.refImg || '' } : { aspect: '4:3', dur: '3d', ref: '' };
   modal({
-    title: '그림 주문 올리기', cls: 'mid',
+    title: ec ? '주문 고치기' : '그림 주문 올리기', cls: 'mid',
     render(m) {
       m.body.innerHTML = `
-        <div class="field"><label for="cmTitle">어떤 그림을 원해요?</label><input class="input" id="cmTitle" maxlength="40" placeholder="예: 우주복 입은 우리 집 고양이"></div>
-        <div class="field"><label for="cmDesc">더 자세히 (색깔, 배경 등)</label><textarea class="input" id="cmDesc" maxlength="200" placeholder="예: 배경은 보라색 은하수였으면 좋겠어요"></textarea></div>
+        <div class="field"><label for="cmTitle">어떤 그림을 원해요?</label><input class="input" id="cmTitle" maxlength="40" placeholder="예: 우주복 입은 우리 집 고양이" value="${ec ? esc(ec.title) : ''}"></div>
+        <div class="field"><label for="cmDesc">더 자세히 (색깔, 배경 등)</label><textarea class="input" id="cmDesc" maxlength="200" placeholder="예: 배경은 보라색 은하수였으면 좋겠어요">${ec ? esc(ec.description || '') : ''}</textarea></div>
         <div class="field"><label>예시 사진</label><div class="refpick">${st.ref ? `<img src="${st.ref}" alt="예시 사진"><button class="btn sm ghost" type="button" id="cmRefX">빼기</button>` : ''}<label class="btn sm" for="cmRef">📷 ${st.ref ? '바꾸기' : '사진 넣기'}</label><input id="cmRef" type="file" accept="image/*" hidden></div></div>
         <div class="row" style="align-items:flex-start">
           <div class="field"><label>그림 모양</label><div class="seg" id="cmAsp"><button data-a="4:3" class="${st.aspect === '4:3' ? 'on' : ''}">가로</button><button data-a="3:4" class="${st.aspect === '3:4' ? 'on' : ''}">세로</button><button data-a="1:1" class="${st.aspect === '1:1' ? 'on' : ''}">정사각형</button></div></div>
-          <div class="field" style="flex:1"><label for="cmReward">그려 준 친구에게 줄 수페</label><input class="input" id="cmReward" type="number" min="${set.minPrice}" max="${set.maxPrice}" value="${Math.max(set.minPrice, Math.min(500, set.maxPrice))}"></div>
-          <div class="field" style="flex:1"><label for="cmDur">언제까지 받을까요?</label><select class="input" id="cmDur">${[['1d', '내일 이 시간'], ['3d', '3일 뒤'], ['7d', '7일 뒤'], ['custom', '직접 정하기']].map(([k, n]) => `<option value="${k}" ${st.dur === k ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
+          <div class="field" style="flex:1"><label for="cmReward">그려 준 친구에게 줄 수페</label><input class="input" id="cmReward" type="number" min="${set.minPrice}" max="${set.maxPrice}" value="${ec ? ec.reward : Math.max(set.minPrice, Math.min(500, set.maxPrice))}"></div>
+          <div class="field" style="flex:1"><label for="cmDur">언제까지 받을까요?</label><select class="input" id="cmDur">${[...(ec ? [['keep', '그대로 (' + fmtDate(ec.deadline) + ')']] : []), ['1d', '내일 이 시간'], ['3d', '3일 뒤'], ['7d', '7일 뒤'], ['custom', '직접 정하기']].map(([k, n]) => `<option value="${k}" ${st.dur === k ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
         </div>
         ${st.dur === 'custom' ? '<div class="field"><label for="cmCustom">마감 날짜·시간</label><input class="input" id="cmCustom" type="datetime-local"></div>' : ''}`;
-      m.setFoot('<button class="btn" data-a="no">취소</button><button class="btn primary lg" data-a="yes">주문 올리기</button>');
-      $('#cmAsp', m.el).onclick = e => { const b = e.target.closest('[data-a]'); if (b) { st.aspect = b.dataset.a; m.refresh(); } };
+      m.setFoot(`<button class="btn" data-a="no">취소</button><button class="btn primary lg" data-a="yes">${ec ? '고치기' : '주문 올리기'}</button>`);
+      if (lockAsp) $$('#cmAsp button', m.el).forEach(b => { b.disabled = b.dataset.a !== st.aspect; });
+      $('#cmAsp', m.el).onclick = e => { const b = e.target.closest('[data-a]'); if (b && !lockAsp) { st.aspect = b.dataset.a; m.refresh(); } };
       $('#cmDur', m.el).onchange = e => { st.dur = e.target.value; m.refresh(); };
       $('#cmRef', m.el).onchange = async e => {
         const f = e.target.files && e.target.files[0]; if (!f) return;
@@ -4842,8 +4959,19 @@ function openNewCommission() {
           if (!title) throw UErr('어떤 그림을 원하는지 적어 주세요');
           if (!(reward >= set.minPrice && reward <= set.maxPrice)) throw UErr(`줄 수페는 ${fmt(set.minPrice)} ~ ${fmt(set.maxPrice)} 사이여야 해요`);
           const add = { '1d': 86400e3, '3d': 3 * 86400e3, '7d': 7 * 86400e3 }[st.dur];
-          const deadline = st.dur === 'custom' ? new Date($('#cmCustom', m.el).value).getTime() : now() + add;
-          if (!deadline || isNaN(deadline) || deadline < now() + 10 * 60e3) throw UErr('마감은 지금부터 10분 뒤 이후로 정해 주세요');
+          const deadline = st.dur === 'keep' ? ec.deadline : st.dur === 'custom' ? new Date($('#cmCustom', m.el).value).getTime() : now() + add;
+          if (st.dur !== 'keep' && (!deadline || isNaN(deadline) || deadline < now() + 10 * 60e3)) throw UErr('마감은 지금부터 10분 뒤 이후로 정해 주세요');
+          if (ec) {
+            if (lockAsp && reward < ec.reward) throw UErr('친구가 이미 그려 준 주문은 수페를 줄일 수 없어요');
+            await DB.tx(async t => {
+              const cur = await t.get('commissions', editId);
+              if (!cur || cur.status !== 'open') throw UErr('이미 그림을 고른 주문은 고칠 수 없어요');
+              if ((cur.submissions || []).length && cur.aspectRatio !== st.aspect) throw UErr('친구가 이미 그려 준 주문은 모양을 바꿀 수 없어요');
+              t.update('commissions', editId, { title, description: desc, aspectRatio: st.aspect, reward, deadline, refImg: st.ref || null, editedAt: now() });
+            });
+            m.close(); toast('주문을 고쳤어요');
+            return;
+          }
           const cid = uid('cm_');
           await DB.set('commissions', cid, {
             requesterId: u.id, requesterName: u.name, title, description: desc, aspectRatio: st.aspect, reward, deadline, refImg: st.ref || null,
@@ -4888,16 +5016,16 @@ function openCommDetail(cid) {
           const win = c.winnerSubId === x.subId;
           const clean = x.artistId === id || (settled && isReq);
           return `<div class="sub ${win ? 'win' : ''}">
-            <div class="art ${arCls(c.aspectRatio)}">${img ? `<img src="${imgSrc(img.imageDataUrl)}" alt="" draggable="false">` : ''}${clean ? '' : watermark(x.artistName)}</div>
-            <div class="body"><div class="row"><b>${esc(x.artistName)}</b>${win ? '<span class="badge gold">뽑혔어요</span>' : ''}${x.artistId === id ? '<span class="badge">내 그림</span>' : ''}</div>
+            <div class="art ${arCls(c.aspectRatio)}">${img ? `<img src="${imgSrc(img.imageDataUrl)}" alt="" draggable="false">` : ''}${clean ? '' : watermark(subOpen(c, x) ? x.artistName : 'ATELIER 52')}</div>
+            <div class="body"><div class="row"><b>${esc(subName(c, x))}</b>${win ? '<span class="badge gold">뽑혔어요</span>' : ''}${x.artistId === id ? '<span class="badge">내 그림</span>' : ''}</div>
               <span class="hint">${fmtDate(x.createdAt)}</span>
               ${isReq && c.status === 'open' ? `<button class="btn sm primary" data-adopt="${x.subId}">👍 이 그림으로 고르기</button>` : ''}
-              ${x.artistId === id && c.status === 'open' ? `<button class="btn sm ghost" data-unsub="${x.subId}">내 그림 빼기</button>` : ''}
+              ${x.artistId === id && c.status === 'open' ? `<button class="btn sm" data-subed="${x.subId}">✏️ 고치기</button><button class="btn sm ghost" data-unsub="${x.subId}">내 그림 빼기</button>` : ''}
             </div></div>`;
         }).join('')}</div>` : '<div class="empty"><b>아직 그려 준 친구가 없어요</b>조금만 기다려요!</div>'}
         `;
       const foot = [];
-      if (isReq && c.status === 'open' && !subs.length) foot.push('<button class="btn danger" data-a="del">주문 지우기</button>');
+      if (isReq && c.status === 'open') foot.push('<button class="btn danger" data-a="del">주문 지우기</button><button class="btn" data-a="edit">✏️ 주문 고치기</button>');
       if (App.isAdmin) foot.push('<button class="btn danger" data-a="admindel">이 주문 지우기</button>');
       m.setFoot(foot.join(''));
       m.body.onclick = async e => {
@@ -4907,21 +5035,14 @@ function openCommDetail(cid) {
           if (t.closest('#subUp')) { openUpload({ aspect: c.aspectRatio, commId: cid }); return; }
           const ad = t.closest('[data-adopt]'); if (ad) await adoptSubmission(cid, ad.dataset.adopt);
           const un = t.closest('[data-unsub]'); if (un) await cancelSubmission(cid, un.dataset.unsub);
+          const se = t.closest('[data-subed]'); if (se) { m.close(); await editSubmission(cid, se.dataset.subed); }
         } catch (err) { handleErr(err); }
       };
       m.foot.onclick = async e => {
         const a = e.target.closest('[data-a]')?.dataset.a;
         try {
-          if (a === 'del') {
-            if (!(await ask('이 주문을 지울까요?', { ok: '지우기', danger: true }))) return;
-            await DB.tx(async t => {
-              const cur = await t.get('commissions', cid);
-              if (!cur) return;
-              if ((cur.submissions || []).length) throw UErr('친구가 이미 그려 준 주문은 지울 수 없어요. 선생님께 부탁해요');
-              t.del('commissions', cid);
-            });
-            m.close(); toast('주문을 지웠어요');
-          }
+          if (a === 'del') { if (await deleteMyCommission(cid)) m.close(); }
+          if (a === 'edit') openNewCommission(cid);
           if (a === 'admindel') { if (await adminDeleteCommission(cid)) m.close(); }
         } catch (err) { handleErr(err); }
       };
@@ -4978,12 +5099,45 @@ async function submitToCommission(commId, img) {
     if (c.requesterId === u.id) throw UErr('내가 올린 주문에는 낼 수 없어요');
     const prev = (c.submissions || []).find(s => s.artistId === u.id);
     const subId = prev ? prev.subId : uid('sub_');
-    const subs = (c.submissions || []).filter(s => s.artistId !== u.id).concat({ subId, artistId: u.id, artistName: u.name, createdAt: now() });
+    const subs = (c.submissions || []).filter(s => s.artistId !== u.id).concat({ subId, artistId: u.id, artistName: u.name, createdAt: prev ? prev.createdAt : now() });
     t.update('commissions', commId, { submissions: subs });
     t.set('commSubs', subId, { commId, artistId: u.id, artistName: u.name, imageDataUrl: img, createdAt: now() });
   });
   sfx('send');
   toast('그려서 냈어요! 주문한 친구가 고를 때까지 기다려요', 'gold');
+}
+/** 내 주문 지우기 — 친구가 낸 그림은 그린 친구의 작업실로 돌아가요 */
+async function deleteMyCommission(cid) {
+  const c = DB.get('commissions', cid); if (!c) return false;
+  const n = (c.submissions || []).length;
+  if (!(await ask(n ? `이 주문을 지울까요?\n친구들이 낸 그림 ${n}개는 그린 친구의 작업실로 돌아가요.` : '이 주문을 지울까요?', { ok: '지우기', danger: true }))) return false;
+  const imgs = {};
+  for (const x of c.submissions || []) { try { imgs[x.subId] = DB.get('commSubs', x.subId) || await DB.fetch('commSubs', x.subId); } catch (e) {} }
+  await DB.tx(async t => {
+    const cur = await t.get('commissions', cid);
+    if (!cur) return;
+    if (cur.status !== 'open') throw UErr('이미 그림을 고른 주문은 지울 수 없어요');
+    (cur.submissions || []).forEach(x => {
+      const im = imgs[x.subId];
+      if (im && im.imageDataUrl) {
+        const ts = now();
+        t.set('artworks', uid('art_'), { authorId: x.artistId, authorName: x.artistName, title: cur.title, aspectRatio: cur.aspectRatio, imageDataUrl: im.imageDataUrl,
+          frameStyle: 'white', saleType: 'draft', price: 0, auctionEndAt: null, highestBidderId: null,
+          status: 'draft', soldCopies: 0, likes: [], comments: [], strokeCount: 10, uploaded: true, createdAt: ts, updatedAt: ts });
+      }
+      t.del('commSubs', x.subId);
+    });
+    t.del('commissions', cid);
+  });
+  toast('주문을 지웠어요');
+  return true;
+}
+/** 낸 그림 고치기: 낸 그림 위에 이어서 그려 다시 내요 */
+async function editSubmission(commId, subId) {
+  const c = DB.get('commissions', commId);
+  if (!c || c.status !== 'open') { toast('이미 그림을 고른 주문이에요', 'err'); return; }
+  let im = DB.get('commSubs', subId); if (!im) try { im = await DB.fetch('commSubs', subId); } catch (e) {}
+  openStudio({ aspect: c.aspectRatio, commId, bgImage: im && im.imageDataUrl ? imgSrc(im.imageDataUrl) : null });
 }
 async function cancelSubmission(commId, subId) {
   if (!(await ask('낸 그림을 뺄까요?', { ok: '빼기', danger: true }))) return;
@@ -4995,11 +5149,18 @@ async function cancelSubmission(commId, subId) {
   });
   toast('그림을 뺐어요');
 }
+/** 그린 사람은 거래가 시작되기 전까지 익명(본인·선생님·뽑힌 그림만 실명) */
+function subOpen(c, x) { return App.isAdmin || x.artistId === myId() || c.winnerSubId === x.subId; }
+function subName(c, x) {
+  if (subOpen(c, x)) return x.artistName;
+  const k = (c.submissions || []).slice().sort((a, b) => a.createdAt - b.createdAt).findIndex(s => s.subId === x.subId);
+  return `${k + 1}번 그림`;
+}
 async function adoptSubmission(commId, subId) {
   const c = DB.get('commissions', commId);
   const sub = (c?.submissions || []).find(s => s.subId === subId);
   if (!sub) return;
-  if (!(await ask(`${sub.artistName}의 그림으로 고를까요?\n\n고르면 클래스벗으로 ${sub.artistName}에게 ${fmt(c.reward)}수페를 보내야 해요. 고른 뒤에는 바꿀 수 없어요.`, { ok: '이 그림으로!', title: '그림 고르기' }))) return;
+  if (!(await ask(`${subName(c, sub)}으로 고를까요?\n\n고르면 그린 친구 이름이 나오고, 클래스벗으로 ${fmt(c.reward)}수페를 보내야 해요. 고른 뒤에는 바꿀 수 없어요.`, { ok: '이 그림으로!', title: '그림 고르기' }))) return;
   const txId = uid('tx_');
   openMark('tx:' + txId, true);   // 곧 열릴 보내기 창 — 알림 카드 겹치지 않게
   App._todoSeen?.add(`pay:${txId}:0`);
@@ -5031,6 +5192,113 @@ async function adminDeleteCommission(cid) {
 }
 
 /* ================= ④ 큐레이터 오피스 (교사 전용) ================= */
+/* ================= 우리 반 관리(선생님): 공지 · 모두 새로고침 · 나가게 하기 · 화면 멈춤 · 채팅 · 교사 계정 =================
+ * settings/config 에 신호를 적으면 모든 학생 화면이 실시간으로 따라요(classCtl).
+ */
+function renderClassCtl(body) {
+  const set = S(), n = set.notice;
+  const users = DB.list('users').filter(u => u.role !== 'teacher').sort((a, b) => (a.number || 99) - (b.number || 99) || a.name.localeCompare(b.name));
+  const rooms = typeof qzRoomList === 'function' ? qzRoomList() : [];
+  const ts = set.teachers || [];
+  body.innerHTML = `<div class="settings-grid cctl">
+    <div class="card"><h3>📢 공지</h3>
+      ${n && n.text ? `<div class="cnote"><b>지금 공지</b><p>${esc(n.text)}</p><span class="hint">${fmtDate(n.at)}</span></div>` : ''}
+      <textarea class="input" id="ccNote" maxlength="200" rows="3" placeholder="학생 화면에 바로 떠요"></textarea>
+      <div class="row"><button class="btn primary" id="ccNoteGo">공지 띄우기</button>${n && n.text ? '<button class="btn ghost" id="ccNoteOff">공지 내리기</button>' : ''}</div>
+    </div>
+    <div class="card"><h3>🖥️ 학생 화면</h3>
+      <div class="cbtns">
+        <button class="btn" id="ccReload">🔄 모두 새로고침</button>
+        <button class="btn" id="ccOut">🚪 모두 나가게 하기</button>
+        <button class="btn ${set.lockOn ? 'danger' : ''}" id="ccLock">${set.lockOn ? '▶️ 멈춤 풀기' : '⏸️ 화면 멈추기'}</button>
+        <button class="btn ${set.chatOff ? 'danger' : ''}" id="ccChat">${set.chatOff ? '💬 채팅 다시 켜기' : '🔇 채팅 끄기'}</button>
+      </div>
+      ${set.lockOn ? '<div class="hint" style="margin-top:8px">학생 화면이 멈춰 있어요</div>' : ''}
+    </div>
+    <div class="card"><h3>👩‍🏫 교사 계정 <span class="hint">「선생님」 단추로 들어가요</span></h3>
+      <div class="list">${ts.map(t => `<div class="li"><b class="grow">${esc(t.name)}</b><span class="hint">비밀번호 ${'•'.repeat(String(t.pin).length)}</span><button class="btn sm ghost" data-tdel="${t.id}">삭제</button></div>`).join('') || '<div class="hint">담임 선생님 말고 함께 쓰는 선생님을 추가할 수 있어요</div>'}</div>
+      <input class="input" id="ccTName" maxlength="12" placeholder="선생님 이름" style="width:100%;margin-top:8px">
+      <div class="row" style="margin-top:8px;flex-wrap:nowrap"><input class="input" id="ccTPin" maxlength="4" inputmode="numeric" placeholder="숫자 4자리" style="flex:1;min-width:0"><button class="btn primary" id="ccTAdd" style="flex:none">만들기</button></div>
+    </div>
+    <div class="card"><h3>🎨 그림 맞히기 방 <span class="hint">${rooms.length}개</span></h3>
+      <div class="list">${rooms.map(x => `<div class="li"><b class="grow">${esc(x.r.name || '방')}</b><span class="hint">${x.n}명</span><button class="btn sm ghost" data-rclose="${x.rid}">닫기</button></div>`).join('') || '<div class="hint">열린 방이 없어요</div>'}</div>
+      ${rooms.length ? '<button class="btn danger sm" id="ccRoomsAll" style="margin-top:8px">모두 닫기</button>' : ''}
+      ${App.ui.of._qzw ? '' : '<div class="hint" style="margin-top:6px">「맞히기」 화면에 한 번 들어가면 방 목록이 보여요</div>'}
+    </div>
+    <div class="card" style="grid-column:1/-1"><h3>🙊 채팅 막기 <span class="hint">누르면 그 학생만 채팅을 못 해요</span></h3>
+      <div class="mutes">${users.map(u => `<button class="chip ${u.muted ? 'on' : ''}" data-mute="${u.id}">${u.muted ? '🙊 ' : ''}${esc(u.name)}</button>`).join('') || '<span class="hint">학생이 없어요</span>'}</div>
+    </div>
+  </div>`;
+  const cfg = patch => DB.update('settings', 'config', patch);
+  body.onclick = async e => {
+    const t = e.target;
+    try {
+      if (t.closest('#ccNoteGo')) { const text = $('#ccNote', body).value.trim(); if (!text) { toast('공지 내용을 써 주세요', 'err'); return; } await cfg({ notice: { text, at: now() } }); toast('공지를 띄웠어요'); }
+      if (t.closest('#ccNoteOff')) await cfg({ notice: null });
+      if (t.closest('#ccReload')) { if (await ask('모든 학생 화면을 새로고침할까요?', { ok: '새로고침' })) { await cfg({ reloadAt: now() }); toast('새로고침 신호를 보냈어요'); } }
+      if (t.closest('#ccOut')) { if (await ask('모든 학생을 첫 화면으로 내보낼까요?', { ok: '내보내기', danger: true })) { await cfg({ logoutAt: now() }); toast('모두 나가게 했어요'); } }
+      if (t.closest('#ccLock')) await cfg({ lockOn: !S().lockOn });
+      if (t.closest('#ccChat')) await cfg({ chatOff: !S().chatOff });
+      if (t.closest('#ccTAdd')) {
+        const name = $('#ccTName', body).value.trim(), pin = $('#ccTPin', body).value.trim();
+        if (!name) { toast('이름을 써 주세요', 'err'); return; }
+        if (!/^\d{4}$/.test(pin)) { toast('비밀번호는 숫자 4자리예요', 'err'); return; }
+        await cfg({ teachers: [...(S().teachers || []), { id: uid('t_'), name, pin }] }); toast('교사 계정을 만들었어요');
+      }
+      const td = t.closest('[data-tdel]'); if (td && await ask('이 교사 계정을 지울까요?', { ok: '지우기', danger: true })) await cfg({ teachers: (S().teachers || []).filter(x => x.id !== td.dataset.tdel) });
+      const rc = t.closest('[data-rclose]'); if (rc) await qzCloseRoom(rc.dataset.rclose);
+      if (t.closest('#ccRoomsAll') && await ask('그림 맞히기 방을 모두 닫을까요?', { ok: '모두 닫기', danger: true })) {
+        for (const x of qzRoomList()) {
+          if (DB.mode === 'firebase') await DB.fs.deleteDoc(DB._ref(QZ_COL, 'quiz_' + x.rid)).catch(() => {});
+          else { LS.removeItem('a52_quiz_' + x.rid); QZ.rooms.delete('quiz_' + x.rid); QZ.bc?.postMessage({ t: 'gone', rid: x.rid }); }
+        }
+        renderPage();
+      }
+      const mu = t.closest('[data-mute]'); if (mu) { const u = DB.get('users', mu.dataset.mute); if (u) await DB.update('users', u.id, { muted: !u.muted }); }
+    } catch (err) { handleErr(err); }
+  };
+  // 방 목록은 맞히기 연결을 잠깐 켜서 받아 와요
+  if (!QZ.on) { App.ui.of._qzw = 1; qzStart(); setTimeout(() => { if (currentRoute() === 'office' && App.ui.of.tab === 'class') renderPage(); }, 1200); }
+}
+/** 학생 화면: 선생님 신호 따르기 */
+function classCtl() {
+  const set = S();
+  if (App.isAdmin) { classLock(false); return; }
+  const t = Date.now();
+  if (set.reloadAt && set.reloadAt > BOOT_AT && t - set.reloadAt < 10 * 60e3 && !classCtl.reloading) {
+    classCtl.reloading = true;
+    toast('선생님이 새로고침해요', 'gold');
+    const go = () => location.reload();
+    if (typeof ST !== 'undefined' && ST.el && App.user) studioSave().catch(() => {}).finally(() => setTimeout(go, 600)); else setTimeout(go, 1200);
+    return;
+  }
+  if (!App.user) { classLock(false); return; }
+  if (set.logoutAt && set.logoutAt > (App.enterAt || 0) && t - set.logoutAt < 10 * 60e3) {
+    const go = () => { logout(); toast('선생님이 모두 나가게 했어요'); };
+    if (typeof ST !== 'undefined' && ST.el) studioSave().catch(() => {}).finally(go); else go();
+    return;
+  }
+  classLock(!!set.lockOn);
+  const n = set.notice;
+  if (n && n.text && n.at && String(n.at) !== LS.getItem('a52_notice_' + App.user.id) && t - n.at < 3 * 86400e3 && !classCtl.showing) {
+    classCtl.showing = true;
+    LS.setItem('a52_notice_' + App.user.id, String(n.at));
+    sfx('paper');
+    modal({
+      title: '📢 선생님 공지', cls: 'sm', onClose: () => { classCtl.showing = false; },
+      render(m) { m.body.innerHTML = `<div class="noticebox">${esc(n.text).replace(/\n/g, '<br>')}</div>`; m.setFoot('<button class="btn primary lg" data-x>확인</button>'); m.foot.onclick = () => m.close(); },
+    });
+  }
+}
+function classLock(on) {
+  let el = $('#classLock');
+  if (!on) { el?.remove(); return; }
+  if (el) return;
+  el = document.createElement('div'); el.id = 'classLock';
+  el.innerHTML = '<div><b>⏸️</b><p>잠깐 멈춰요</p><small>선생님을 봐 주세요</small></div>';
+  document.body.appendChild(el);
+  if (typeof GAL !== 'undefined') GAL.keys?.clear?.();
+}
 function renderOffice(v) {
   const ui = App.ui.of;
   const txs = DB.list('transactions');
@@ -5042,6 +5310,7 @@ function renderOffice(v) {
   v.innerHTML = `
   <div class="of-top">
     <div class="tabs">
+      <button data-otab="class" class="${ui.tab === 'class' ? 'on' : ''}">우리 반${S().lockOn ? '<span class="n hot">멈춤</span>' : ''}</button>
       <button data-otab="settle" class="${ui.tab === 'settle' ? 'on' : ''}">거래 · 인쇄비${pending.some(t => t.type === 'print') ? `<span class="n hot">${pending.filter(t => t.type === 'print').length}</span>` : ''}</button>
       <button data-otab="print" class="${ui.tab === 'print' ? 'on' : ''}">굿즈 인쇄${ready.length ? `<span class="n hot">${ready.length}</span>` : ''}</button>
       <button data-otab="settings" class="${ui.tab === 'settings' ? 'on' : ''}">설정</button>
@@ -5050,7 +5319,8 @@ function renderOffice(v) {
   </div>
   <div id="ofBody"></div>`;
   const body = $('#ofBody', v);
-  if (ui.tab === 'settle') renderSettle(body, txs);
+  if (ui.tab === 'class') renderClassCtl(body);
+  else if (ui.tab === 'settle') renderSettle(body, txs);
   else if (ui.tab === 'print') renderPrintRoom(body, pq);
   else renderSettings(body);
   $$('[data-otab]', v).forEach(b => (b.onclick = () => { ui.tab = b.dataset.otab; renderPage(); }));
@@ -5484,13 +5754,14 @@ function renderHome(v) {
   const pct = N ? Math.round(((sc - R.min) / (N.min - R.min)) * 100) : 100;
 
   const alerts = [];
-  toPick.forEach(c => alerts.push(['envelope', `내 주문 「${esc(c.title)}」에 그림 <b>${c.submissions.length}개</b>가 왔어요! 골라 주세요`, 'pick:' + c.id]));
-  waitSell.filter(t => !t.gotAt).forEach(t => alerts.push(['lv3', t.sentAt ? `<b>${esc(t.fromName)}</b>이(가) 수페 ${fmt(t.amount)}을 보냈대요! 클래스벗에서 받았는지 보고 「받았어요」를 눌러요` : `<b>${esc(t.fromName)}</b>이(가) 「${esc(t.artTitle)}」 주문에서 내 그림을 골랐어요! 수페 ${fmt(t.amount)}이 오면 「받았어요」`, 'pay:' + t.id]));
-  txs.filter(t => t.fromUid === id && t.status === 'pending' && !t.sentAt).forEach(t => alerts.push(['cards', t.nagAt ? `<b>${esc(cbToName(t))}</b>이(가) 수페가 아직 안 왔대요! 클래스벗에서 다시 확인해요` : t.type === 'print' ? `「${esc(t.artTitle)}」 굿즈 인쇄비 ${fmt(t.amount)}수페를 클래스벗으로 내요` : `「${esc(t.artTitle)}」 — <b>${esc(t.toName)}</b>에게 ${fmt(t.amount)}수페를 클래스벗으로 보내요`, 'pay:' + t.id]));
+  toPick.forEach(c => alerts.push(['envelope', `내 주문 「${esc(tcut(c.title, 14))}」에 그림 <b>${c.submissions.length}개</b>가 왔어요! 골라 주세요`, 'pick:' + c.id]));
+  waitSell.filter(t => !t.gotAt).forEach(t => alerts.push(['lv3', t.sentAt ? `<b>${esc(t.fromName)}</b>이(가) 수페 ${fmt(t.amount)}을 보냈대요! 클래스벗에서 받았는지 보고 「받았어요」를 눌러요` : `<b>${esc(t.fromName)}</b>이(가) 「${esc(tcut(t.artTitle, 14))}」 주문에서 내 그림을 골랐어요! 수페 ${fmt(t.amount)}이 오면 「받았어요」`, 'pay:' + t.id]));
+  txs.filter(t => t.fromUid === id && t.status === 'pending' && !t.sentAt).forEach(t => alerts.push(['cards', t.nagAt ? `<b>${esc(cbToName(t))}</b>이(가) 수페가 아직 안 왔대요! 클래스벗에서 다시 확인해요` : t.type === 'print' ? `「${esc(tcut(t.artTitle, 14))}」 굿즈 인쇄비 ${fmt(t.amount)}수페를 클래스벗으로 내요` : `「${esc(tcut(t.artTitle, 14))}」 — <b>${esc(t.toName)}</b>에게 ${fmt(t.amount)}수페를 클래스벗으로 보내요`, 'pay:' + t.id]));
   if (waitBuy && !alerts.some(a => String(a[2]).startsWith('pay:'))) alerts.push(['cards', `내가 고른 그림 <b>${waitBuy}개</b>가 확인을 기다려요`, 'tx']);
-  myJoined.forEach(c => alerts.push(['palette', `「${esc(c.title)}」 주문에 그림을 냈어요<small>${esc(c.requesterName)}이(가) 고를 때까지 기다려요</small>`, 'comm:' + c.id]));
+  myJoined.forEach(c => alerts.push(['palette', `「${esc(tcut(c.title, 14))}」 주문에 그림을 냈어요<small>${esc(c.requesterName)}이(가) 고를 때까지 기다려요</small>`, 'comm:' + c.id]));
   const alHTML = list => list.map(([i, t, to]) => { const ic = i && ASSET_URL[i] ? `<img class="alic" src="${ASSET_URL[i]}" alt="">` : ''; return to ? `<button class="al go" data-al="${to}">${ic}<p>${t}</p><em>›</em></button>` : `<div class="al ${ic ? '' : 'none'}">${ic}<p>${t}</p></div>`; }).join('');
   const news = alerts.filter(a => a[2]);   // 세로 화면: 눌러서 할 일이 있는 소식만 작게
+  const nt = S().notice; if (nt && nt.text && now() - nt.at < 3 * 86400e3) alerts.unshift(['', `📢 <b>선생님</b> ${esc(tcut(nt.text, 40))}`, 'notice']);
   if (!alerts.length) alerts.push(['', '아직 새 소식이 없어요']);
 
   const tag = (n, label) => (n ? `<span class="mtag">${label} <b>${n}</b></span>` : '');
@@ -5533,6 +5804,7 @@ function renderHome(v) {
     const al = t.closest('[data-al]');
     if (al) {
       const to = al.dataset.al;
+      if (to === 'notice') { const nt = S().notice; if (nt) modal({ title: '📢 선생님 공지', cls: 'sm', render(m) { m.body.innerHTML = `<div class="noticebox">${esc(nt.text).replace(/\n/g, '<br>')}</div>`; m.setFoot('<button class="btn primary lg">확인</button>'); m.foot.onclick = () => m.close(); } }); }
       if (to === 'tx') { App.ui.at.tab = 'tx'; go('atelier'); }
       else if (to.startsWith('pay:')) cbPayModal(to.slice(4));
       else if (to.startsWith('pick:')) openCommDetail(to.slice(5));
@@ -5843,6 +6115,12 @@ function renderCommission(v) {
     if (t.closest('#subUp')) { openUpload({ aspect: c.aspectRatio, commId: c.id }); return; }
     const cp = t.closest('[data-cbpay]'); if (cp) { cbPayModal(cp.dataset.cbpay); return; }
     if (t.closest('[data-cdetail]')) { openCommDetail(c.id); return; }
+    try {
+      if (t.closest('[data-cedit]')) { openNewCommission(c.id); return; }
+      if (t.closest('[data-cdel]')) { if (await deleteMyCommission(c.id)) { ui.sel = null; renderPage(); } return; }
+      const se = t.closest('[data-subed]'); if (se) { await editSubmission(c.id, se.dataset.subed); return; }
+      const un = t.closest('[data-unsub]'); if (un) { await cancelSubmission(c.id, un.dataset.unsub); return; }
+    } catch (err) { handleErr(err); }
   };
 }
 function commPanel(c) {
@@ -5860,6 +6138,8 @@ function commPanel(c) {
   else if (my && my.tx && my.cls === 'todo') btns = `<button class="gbtn y" data-cbpay="${my.tx.id}">받았는지 확인</button>`;
   if (my && my.t === '받기 기다리는 중') note = `<div class="dtext cmnote">보냈어요 · ${esc(c.submissions.find(s => s.subId === c.winnerSubId)?.artistName || '친구')}이(가) 「받았어요」를 누르면 끝나요</div>`;
   if (my && my.t === '뽑혔어요') note = `<div class="dtext cmnote">🎉 내 그림이 뽑혔어요! ${esc(c.requesterName)}이(가) 수페를 보내면 알려 줘요</div>`;
+  if (mySub && c.status === 'open') btns = `<button class="gbtn y" data-subed="${mySub.subId}">내 그림 고치기</button><button class="gbtn" id="subDraw">새로 그리기</button><button class="gbtn r" data-unsub="${mySub.subId}">빼기</button>`;
+  if (isReq && c.status === 'open') btns += `<button class="gbtn" data-cedit>고치기</button><button class="gbtn r" data-cdel>지우기</button>`;
   btns += `<button class="gbtn b" data-cdetail>자세히</button>`;
   return `<div class="dhead"><div class="slot r3 medal"><span class="si">${env ? `<img src="${env}" alt="">` : ''}</span></div>
       <div class="dtitle"><h2>${esc(c.title)}</h2><div class="uline"></div><div class="dsub">${esc(c.requesterName)}의 주문 <span class="badge ${s.cls}">${s.label}</span></div></div></div>
@@ -5870,7 +6150,7 @@ function commPanel(c) {
     ${subs.length ? `<div class="dlabel">그려 준 그림</div><div class="thumbs">${subs.slice(0, 6).map(x => {
       const img = DB.get('commSubs', x.subId);
       const clean = x.artistId === id || (c.status === 'closed' && isReq);
-      return img ? slot({ id: x.subId, authorId: x.artistId, authorName: x.artistName, title: x.artistName, imageDataUrl: img.imageDataUrl, status: '' }, { clean, data: 'cdetail', pill: c.winnerSubId === x.subId ? '뽑힘' : '', label: true }) : '';
+      return img ? slot({ id: x.subId, authorId: x.artistId, authorName: subOpen(c, x) ? x.artistName : 'ATELIER 52', title: subName(c, x), imageDataUrl: img.imageDataUrl, status: '' }, { clean, data: 'cdetail', pill: c.winnerSubId === x.subId ? '뽑힘' : '', label: true }) : '';
     }).join('')}</div>` : ''}
     ${mySub && c.status === 'open' ? '<div class="dtext" style="margin-top:8px">✅ 내 그림을 냈어요! 다시 내면 새 그림으로 바뀌어요.</div>' : ''}${note}
     <div class="dbtns">${btns}</div>`;
@@ -6019,7 +6299,42 @@ function galAssets() {
 const gImg = k => GAL.A?.img[k];
 /** 캐릭터 모습: 아이 4명 중 하나(이름마다 고정), 등급은 이름표 색으로 */
 function gLook(id, rank, npc) {
-  return { sheet: npc ? 'curator' : GKIDS[gHash(id) % GKIDS.length], rank: npc ? 0 : rank };
+  if (npc) return { sheet: 'curator', rank: 0, c: 0, a: 0 };
+  let sv = null;
+  try { sv = (id === 'admin' ? JSON.parse(LS.getItem('a52_galLook') || 'null') : DB.get('users', id)?.galLook) || null; } catch (e) {}
+  const sheet = sv && GKIDS.includes(sv.s) ? sv.s : GKIDS[gHash(id) % GKIDS.length];
+  return { sheet, rank, c: (sv && sv.c) | 0, a: (sv && sv.a) | 0 };
+}
+/* ---------- 캐릭터 꾸미기: 옷 색(머리 아래만 색 바꾸기) · 머리 장식 ---------- */
+const GHUE = [0, 45, 110, 170, 220, 290];
+const GACC = ['', '🎀', '👑', '🌸', '⭐', '🧢', '🎧', '🐰'];
+const GTINT = new Map();
+function gSheet(look) {
+  const im = gImg(look.sheet);
+  const h = GHUE[look.c | 0] || 0;
+  if (!im || !h || !im.complete || !im.naturalWidth) return im;
+  const key = look.sheet + ':' + h;
+  if (GTINT.has(key)) return GTINT.get(key);
+  const cv = document.createElement('canvas'); cv.width = im.width; cv.height = im.height;
+  const g = cv.getContext('2d'); g.drawImage(im, 0, 0);
+  const d = g.getImageData(0, 0, cv.width, cv.height), px = d.data, ch = cv.height / 4, top = Math.round(ch * 16 / 31);
+  for (let y = 0; y < cv.height; y++) {
+    if (y % ch < top) continue;
+    for (let x = 0; x < cv.width; x++) {
+      const i = (y * cv.width + x) * 4; if (!px[i + 3]) continue;
+      const r = px[i] / 255, gg = px[i + 1] / 255, b = px[i + 2] / 255, mx = Math.max(r, gg, b), mn = Math.min(r, gg, b), dl = mx - mn;
+      const V = mx, S = mx ? dl / mx : 0;
+      if (V < 0.2 || S < 0.18) continue;
+      let H = dl ? (mx === r ? ((gg - b) / dl) % 6 : mx === gg ? (b - r) / dl + 2 : (r - gg) / dl + 4) / 6 : 0; if (H < 0) H += 1;
+      if (H >= 0.02 && H <= 0.11 && S < 0.55 && V > 0.7) continue;   // 살색은 그대로
+      H = (H + h / 360) % 1;
+      const k = n => { const kk = (n + H * 6) % 6; return V - V * S * Math.max(0, Math.min(kk, 4 - kk, 1)); };
+      px[i] = Math.round(k(5) * 255); px[i + 1] = Math.round(k(3) * 255); px[i + 2] = Math.round(k(1) * 255);
+    }
+  }
+  g.putImageData(d, 0, 0);
+  GTINT.set(key, cv);
+  return cv;
 }
 const GRANKC = { 0: '#2E3A4E', 1: 'rgba(20,14,30,.75)', 2: '#3E5CC4', 3: '#B7800A', 4: '#6E48B8' };
 const GROW = { down: 0, left: 1, right: 2, up: 3 };
@@ -6104,9 +6419,11 @@ function renderGallery(v) {
   }
   v.innerHTML = `<div class="galwrap" id="galRoot" tabindex="0">
       <canvas id="galCv"></canvas>
-      <div class="galhud"><span class="galtag"><span class="gtl">우리 반 전시장 · </span>그림 <b id="galCount">${arts.length}</b>점 · 지금 <b id="galHereN">1</b>명<span id="galRoomN"></span></span><span class="spacer"></span>${App.isAdmin ? '<button class="gpill" id="galChatClear">대화 지우기</button>' : ''}<button class="gpill" id="galList">목록으로 보기</button></div>
+      <div class="galhud"><span class="galtag"><span class="gtl">우리 반 전시장 · </span>그림 <b id="galCount">${arts.length}</b>점 · 지금 <b id="galHereN">1</b>명<span id="galRoomN"></span></span><span class="spacer"></span>${App.isAdmin ? '<button class="gpill" id="galChatClear">대화 지우기</button>' : ''}<button class="gpill" id="galDress">👕 꾸미기</button><button class="gpill" id="galList">목록으로 보기</button></div>
       <div class="galhint" id="galHint" hidden></div>
       <div class="gallog hidden" id="galLog"></div>
+      <div class="galpoke" id="galPokeN"></div>
+      <div class="galacts"><button id="galPokeBtn" type="button" title="찌르기 (F)">👉</button><button id="galDanceBtn" type="button" title="춤추기 (X)">💃</button></div>
       <div class="galemo" id="galEmo"><button id="galEmoBtn" type="button" title="감정 표현">😊</button><div class="galemopal">${GEMO.map((e, i) => `<button data-emo="${i}" type="button">${e}</button>`).join('')}</div></div>
       <div class="galchat" id="galChat"><button id="galChatBtn" type="button" title="채팅">💬</button><input id="galChatIn" maxlength="40" placeholder="전시장 친구들에게 한마디" autocomplete="off" enterkeyhint="send"><button id="galChatSend">보내기</button></div>
       <div class="galpad" id="galPad"><button data-k="up">▲</button><button data-k="left">◀</button><button data-k="right">▶</button><button data-k="down">▼</button></div>
@@ -6164,6 +6481,9 @@ function galStart(v, arts, sig) {
   window.addEventListener('keydown', GAL.onKey); window.addEventListener('keyup', GAL.onKeyUp);
   GAL.cv.addEventListener('pointerdown', galPointer);
   $('#galList', v).onclick = () => { App.ui.ex.mode = 'list'; renderPage(); };
+  $('#galDress', v).onclick = galDress;
+  $('#galPokeBtn', v).onclick = () => { galPoke(); GAL.root.focus({ preventScroll: true }); };
+  $('#galDanceBtn', v).onclick = () => { galDance(); GAL.root.focus({ preventScroll: true }); };
   const ci = $('#galChatIn', v); let ciIme = false;
   ci.addEventListener('keydown', e => {
     e.stopPropagation();
@@ -6238,6 +6558,8 @@ function galKey(e, down) {
   }
   if (k) { e.preventDefault(); if (down) { GAL.keys.add(k); GAL.path = []; } else GAL.keys.delete(k); return; }
   if (down && !e.repeat && /^[1-6]$/.test(e.key)) { galEmote(GEMO[+e.key - 1]); return; }
+  if (down && !e.repeat && /^[fF]$/.test(e.key)) { galPoke(); return; }
+  if (down && !e.repeat && /^[xX]$/.test(e.key)) { galDance(); return; }
   if (down && !e.repeat && e.key === 'Enter' && !galFacing()) { e.preventDefault(); $('#galChatIn', GAL.root)?.focus(); return; }
   if (down && !e.repeat && (e.key === ' ' || e.key === 'Enter' || e.key === 'z' || e.key === 'Z')) { e.preventDefault(); galAct(); }
 }
@@ -6254,6 +6576,7 @@ function galUpdate(dt) {
     for (const k of ['up', 'down', 'left', 'right']) if (GAL.keys.has(k)) want = k;
     if (!want && GAL.path.length) { const [nx, ny] = GAL.path.shift(); want = nx > p.x ? 'right' : nx < p.x ? 'left' : ny > p.y ? 'down' : 'up'; }
     if (want && p.sit) { galStand(); GAL.keys.delete(want); want = null; }   // 앉아 있으면 일어나기부터
+    if (want && GAL.danceAt) { GAL.danceAt = 0; galNetSend(true); }
     if (want) {
       p.dir = want;
       const [dx, dy] = GDIR[want], nx = p.x + dx, ny = p.y + dy;
@@ -6272,6 +6595,40 @@ function galEmote(e, quiet) {
   GAL.emo = { e, at }; GAL.balloon2 = { e, at };
   if (!quiet) sfx('emote');
   if (!quiet) galNetSend(true);
+}
+/** 찌르기: 바라보는 친구, 없으면 두 칸 안에서 가장 가까운 친구 */
+function galPoke() {
+  if (!GAL.on || !GAL.p) return;
+  if (Date.now() - (GAL.poke?.at || 0) < 1500) return;
+  const p = GAL.p, f = galFacing();
+  let o = f && f.kind === 'friend' ? f.o : null;
+  if (!o) {
+    let bd = 3;
+    GNET.others.forEach(q => { if ((q.room | 0) !== GAL.M.idx) return; const d = Math.abs(q.tx - p.x) + Math.abs(q.ty - p.y); if (d < bd) { bd = d; o = q; } });
+  }
+  if (!o) { toast('가까이에 친구가 없어요'); return; }
+  const dx = o.tx - p.x, dy = o.ty - p.y;
+  if (!p.sit) p.dir = Math.abs(dx) >= Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
+  GAL.danceAt = 0;
+  GAL.poke = { to: o.id, at: Date.now() };
+  GAL.balloon2 = { e: '👉', at: Date.now() };
+  o.shakeAt = Date.now();
+  sfx('emote');
+  galNetSend(true);
+}
+function galPoked(name) {
+  const el = GAL.root && $('#galPokeN', GAL.root); if (!el) return;
+  el.innerHTML = `👉 <b>${esc(name)}</b>이(가) 콕 찔렀어요!`;
+  el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
+  clearTimeout(GAL.pokeT); GAL.pokeT = setTimeout(() => el.classList.remove('on'), 2600);
+}
+function galDance() {
+  if (!GAL.on || !GAL.p) return;
+  if (GAL.p.sit) galStand();
+  GAL.danceAt = GAL.danceAt ? 0 : Date.now();
+  GAL.keys.clear(); GAL.path = [];
+  if (GAL.danceAt) sfx('emote');
+  galNetSend(true);
 }
 function galDrawBalloon(g, e, at, x, y, fs) {
   const t = (Date.now() - at) / 1000; if (t > 2.4) return;
@@ -6363,7 +6720,8 @@ function galClean(t) {
   return s;
 }
 function galMe() {
-  return { id: myId(), name: GAL.name, sheet: GAL.look.sheet, rank: GAL.look.rank, x: GAL.p.x, y: GAL.p.y, dir: GAL.p.dir, room: 0, emo: GAL.emo?.e || '', emoAt: GAL.emo?.at || 0, at: Date.now(), day: galDay() };
+  return { id: myId(), name: GAL.name, sheet: GAL.look.sheet, rank: GAL.look.rank, x: GAL.p.x, y: GAL.p.y, dir: GAL.p.dir, room: 0, emo: GAL.emo?.e || '', emoAt: GAL.emo?.at || 0, at: Date.now(), day: galDay(),
+    c: GAL.look.c | 0, a: GAL.look.a | 0, dance: GAL.danceAt || 0, pokeTo: GAL.poke?.to || '', pokeAt: GAL.poke?.at || 0 };
 }
 function galNetStart() {
   galNetStop();
@@ -6416,7 +6774,7 @@ function galNetMsg(d) {
 function galNetSoon() { clearTimeout(GNET.timer); GNET.timer = setTimeout(() => galNetSend(false), 900); }
 function galNetSend(force) {
   if (!GAL.on || !GAL.p) return;
-  const m = galMe(), key = m.x + ',' + m.y + ',' + m.dir + ',' + m.emoAt;
+  const m = galMe(), key = [m.x, m.y, m.dir, m.emoAt, m.sheet, m.c, m.a, m.dance, m.pokeAt].join(',');
   if (!force && GNET.sent === key) return;
   GNET.sent = key;
   if (DB.mode === 'firebase') DB.fs.setDoc(DB._ref('galHere', m.id), m).catch(e => console.warn(e));
@@ -6436,7 +6794,14 @@ function galOtherSet(d) {
   }
   if (d.emoAt && d.emoAt !== o.emoAt && Date.now() - d.emoAt < 6000 && d.emo) o.balloon2 = { e: d.emo, at: Date.now() };
   o.emoAt = d.emoAt;
-  Object.assign(o, { name: d.name || '친구', look: { sheet: d.sheet || 'kid1', rank: d.rank || 1 }, at: d.at || Date.now(), wantDir: d.dir || o.dir });
+  if (d.pokeAt && d.pokeAt !== o.pokeAt && Date.now() - d.pokeAt < 8000 && d.pokeTo) {
+    o.balloon2 = { e: '👉', at: Date.now() };
+    if (d.pokeTo === myId()) { GAL.shakeAt = Date.now(); sfx('emote'); galPoked(d.name || '친구'); }
+    else { const t = GNET.others.get(d.pokeTo); if (t) t.shakeAt = Date.now(); }
+  }
+  o.pokeAt = d.pokeAt;
+  o.danceAt = d.dance || 0;
+  Object.assign(o, { name: d.name || '친구', look: { sheet: d.sheet || 'kid1', rank: d.rank || 1, c: d.c | 0, a: d.a | 0 }, at: d.at || Date.now(), wantDir: d.dir || o.dir });
 }
 function galOthersUpdate(dt) {
   const now = Date.now();
@@ -6460,6 +6825,7 @@ function galChatSend() {
   if (!inp) return;
   const text = galClean(inp.value);
   if (!text) { inp.blur(); return; }
+  if (!App.isAdmin && (S().chatOff || me()?.muted)) { toast(S().chatOff ? '지금은 채팅을 쉬는 시간이에요' : '선생님이 채팅을 잠시 막았어요', 'err'); inp.value = ''; return; }
   if (Date.now() - GNET.lastChat < 1500) { toast('조금 천천히 보내 주세요', 'err'); return; }
   GNET.lastChat = Date.now();
   inp.value = '';
@@ -6639,11 +7005,11 @@ function galDraw() {
   const walk = (o, kk) => (o.t < 1 ? Math.floor((o.step + kk) * 2) % 4 : 0);
   const items = [];
   if (M.npc) items.push({ z: M.npc.y * GT + GT, f: () => galPerson(g, { look: GAL.npcLook, x: M.npc.x * GT, y: M.npc.y * GT, dir: M.npc.dir, frame: 0 }) });
-  items.push(p.sit ? { z: p.sit.d.foot + 0.5, f: () => galPerson(g, { look: GAL.look, x: ppx, y: ppy, dir: 'down', frame: 0, crop: 6 }) } : { z: ppy + GT + 0.5, f: () => galPerson(g, { look: GAL.look, x: ppx, y: ppy, dir: p.dir, frame: walk(p, k) }) });
+  items.push(p.sit ? { z: p.sit.d.foot + 0.5, f: () => galPerson(g, { look: GAL.look, x: ppx, y: ppy, dir: 'down', frame: 0, crop: 6, ...gMove(p, 0, GAL.shakeAt) }) } : { z: ppy + GT + 0.5, f: () => galPerson(g, { look: GAL.look, x: ppx, y: ppy, dir: p.dir, frame: walk(p, k), ...gMove(p, p.t >= 1 ? GAL.danceAt : 0, GAL.shakeAt) }) });
   GNET.others.forEach(o => {
     if ((o.room | 0) !== M.idx) return;
     const k2 = o.t < 1 ? o.t : 1, ox = (o.fx + (o.tx - o.fx) * k2) * GT, oy = (o.fy + (o.ty - o.fy) * k2) * GT;
-    items.push({ z: oy + GT, f: () => galPerson(g, { look: o.look, x: ox, y: oy, dir: o.dir, frame: walk(o, k2) }) });
+    items.push({ z: oy + GT, f: () => galPerson(g, { look: o.look, x: ox, y: oy, dir: o.dir, frame: walk(o, k2), ...gMove(o, o.t >= 1 && !o.path.length ? o.danceAt : 0, o.shakeAt) }) });
   });
   M.deco.forEach(d => items.push({ z: d.foot, f: () => galProp(g, d) }));
   items.sort((a, b) => a.z - b.z).forEach(it => it.f());
@@ -6690,11 +7056,82 @@ function galDraw() {
 }
 /** 캐릭터 한 명: 40×40 칸, 발끝을 타일 바닥 쪽에 */
 function galPerson(g, o) {
-  const X = Math.round(o.x), Y = Math.round(o.y), cut = o.crop || 0, f = GAL.cf || 1;
-  if (!cut) { g.fillStyle = 'rgba(25,12,4,.30)'; g.beginPath(); g.ellipse(X + GT / 2, Y + GT - 2, 6 * f, 2.5 * f, 0, 0, Math.PI * 2); g.fill(); }
-  const im = gImg(o.look.sheet);
-  if (im) { const cw = im.width / 4, ch = im.height / 4; g.drawImage(im, o.frame * cw, GROW[o.dir] * ch, cw, ch - cut, X + GT / 2 - cw * f / 2, Y + GT - cut - (ch - cut) * f, cw * f, (ch - cut) * f); }
+  const f = GAL.cf || 1, X = Math.round(o.x + (o.sx || 0) * f), Y = Math.round(o.y), cut = o.crop || 0, bob = Math.round((o.bob || 0) * f);
+  if (!cut) { g.fillStyle = 'rgba(25,12,4,.30)'; g.beginPath(); g.ellipse(Math.round(o.x) + GT / 2, Y + GT - 2, 6 * f, 2.5 * f, 0, 0, Math.PI * 2); g.fill(); }
+  const im = gSheet(o.look);
+  if (im) {
+    const cw = im.width / 4, ch = im.height / 4, top = Y + GT - cut - (ch - cut) * f - bob;
+    g.drawImage(im, o.frame * cw, GROW[o.dir] * ch, cw, ch - cut, X + GT / 2 - cw * f / 2, top, cw * f, (ch - cut) * f);
+    const acc = GACC[o.look.a | 0];
+    g.fillStyle = '#000';
+    if (acc && o.dir !== 'up') {
+      const fs = Math.round(9 * f), ox = o.dir === 'left' ? -3 : o.dir === 'right' ? 3 : 5;
+      g.font = `${fs}px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText(acc, X + GT / 2 + ox * f, top + 3 * f);
+    } else if (acc) {
+      const fs = Math.round(9 * f); g.font = `${fs}px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText(acc, X + GT / 2, top + 2 * f);
+    }
+  }
   else { gPx(g, X + 4, Y - 12, 8, 26, '#5A7BE0'); gPx(g, X + 4, Y - 16, 8, 8, '#F6CDA4'); }
+}
+/** 캐릭터 꾸미기 창 */
+function galDressDraw(cv, look, dir, frame) {
+  const im = gSheet(look); if (!im) return;
+  const cw = im.width / 4, ch = im.height / 4;
+  cv.width = cw; cv.height = ch + 6;
+  const g = cv.getContext('2d'); g.imageSmoothingEnabled = false; g.clearRect(0, 0, cv.width, cv.height);
+  g.drawImage(im, (frame || 0) * cw, GROW[dir || 'down'] * ch, cw, ch, 0, 6, cw, ch);
+  const acc = GACC[look.a | 0];
+  if (acc) { g.font = '9px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(acc, cw / 2 + (dir === 'up' ? 0 : 5), 9); }
+}
+function galDress() {
+  if (!GAL.on) return;
+  const st = { s: GAL.look.sheet, c: GAL.look.c | 0, a: GAL.look.a | 0 };
+  const lk = () => ({ sheet: st.s, rank: GAL.look.rank, c: st.c, a: st.a });
+  let spin = 0, tm = 0;
+  modal({
+    title: '캐릭터 꾸미기', cls: 'mid', onClose: () => clearInterval(tm),
+    render(m) {
+      const paint = () => {
+        m.body.innerHTML = `<div class="dress"><div class="pv"><canvas id="drPv"></canvas></div><div>
+          <h4>얼굴</h4><div class="opts">${GKIDS.map(k => `<button type="button" data-ds="${k}" class="${st.s === k ? 'on' : ''}"><canvas data-dsc="${k}"></canvas></button>`).join('')}</div>
+          <h4>옷 색</h4><div class="opts col">${GHUE.map((h, i) => `<button type="button" data-dc="${i}" class="${st.c === i ? 'on' : ''}"><i style="background:${i ? `hsl(${(22 + h) % 360} 75% 55%)` : 'conic-gradient(#F28C1F,#E8342A,#3E7BD6,#F28C1F)'}"></i></button>`).join('')}</div>
+          <h4>머리 장식</h4><div class="opts">${GACC.map((a, i) => `<button type="button" data-da="${i}" class="${st.a === i ? 'on' : ''}">${a || '✕'}</button>`).join('')}</div>
+        </div></div>`;
+        $$('[data-dsc]', m.body).forEach(cv => galDressDraw(cv, { ...lk(), sheet: cv.dataset.dsc, a: 0 }, 'down', 0));
+        galDressDraw($('#drPv', m.body), lk(), GDANCE[spin % 4], 0);
+      };
+      paint();
+      clearInterval(tm); tm = setInterval(() => { spin++; const pv = $('#drPv', m.body); if (pv) galDressDraw(pv, lk(), GDANCE[spin % 4], 0); }, 700);
+      m.body.onclick = e => {
+        const b = e.target.closest('button'); if (!b) return;
+        if (b.dataset.ds) st.s = b.dataset.ds;
+        if (b.dataset.dc != null) st.c = +b.dataset.dc;
+        if (b.dataset.da != null) st.a = +b.dataset.da;
+        sfx('pop'); paint();
+      };
+      m.setFoot('<button class="btn" data-x="0">그만두기</button><button class="btn primary" data-x="1">이걸로 할래요</button>');
+      m.foot.onclick = async e => {
+        const x = e.target.closest('[data-x]')?.dataset.x; if (x == null) return;
+        if (x === '1') {
+          GAL.look = lk();
+          const v = { s: st.s, c: st.c, a: st.a };
+          try { if (App.isAdmin) LS.setItem('a52_galLook', JSON.stringify(v)); else await DB.update('users', myId(), { galLook: v }); } catch (err) { handleErr(err); }
+          galNetSend(true); galEmote('😆');
+        }
+        m.close();
+      };
+    },
+  });
+}
+/** 춤추기(빙글빙글·통통) · 찔렸을 때 흔들림 */
+const GDANCE = ['down', 'left', 'up', 'right'];
+function gMove(o, at, shakeAt) {
+  const now = Date.now(), r = {};
+  if (at) { const t = (now - at) / 1000, k = Math.floor(t / 0.22); r.dir = GDANCE[k % 4]; r.frame = (k % 2) * 2 + 1; r.bob = Math.abs(Math.sin(t * Math.PI / 0.44)) * 4; }
+  if (shakeAt && now - shakeAt < 700) r.sx = Math.sin((now - shakeAt) / 25) * 2.5;
+  return r;
 }
 /* ---------- 전시장 라우트: 걸어 다니기(기본) ↔ 목록 ---------- */
 function renderExhibition(v) {
@@ -6782,7 +7219,7 @@ function tradeBar(c) {
     return `<li class="${cls}">${t}${k === n && who[k] ? `<small>${who[k]}</small>` : ''}</li>`; }).join('')}</ol>`;
 }
 /* 할 일이 생기면 우편함을 안 봐도 그 창이 바로 떠요. 그림 그리는 중·그림 맞히기·다른 창이 열려 있으면 끝난 뒤에 */
-function autoBusy() { return !!(ST && ST.el) || (typeof QZ !== 'undefined' && QZ.on) || MODALS.length > 0; }
+function autoBusy() { return !!(ST && ST.el) || (typeof QZ !== 'undefined' && QZ.on && QZ.rid) || MODALS.length > 0; }
 function autoOpen(job) {
   App._autoQ = App._autoQ || [];
   if (autoBusy()) { if (!App._autoQ.some(j => j.key === job.key)) App._autoQ.push(job); return false; }
@@ -7032,7 +7469,7 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
  *  - 틀린 답은 보내지 않아요(무료 사용량 아끼기). 정답일 때만 방 상태를 바꿔요.
  * 체험 모드: localStorage + BroadcastChannel 로 같은 브라우저 탭끼리.
  */
-const QZ_ROOM = 'main', QZ_DRAW_SEC = 80, QZ_PICK_SEC = 12, QZ_REVEAL_SEC = 6, QZ_MAX_ROUNDS = 10;
+const QZ_MAX_IN = 10, QZ_DRAW_SEC = 80, QZ_PICK_SEC = 12, QZ_REVEAL_SEC = 6, QZ_MAX_ROUNDS = 10;
 const QZ_WORDS = ('고양이 강아지 토끼 거북이 펭귄 기린 코끼리 사자 돼지 닭 오리 물고기 상어 고래 문어 게 달팽이 나비 벌 거미 공룡 용 유니콘 '
   + '사과 바나나 수박 포도 딸기 당근 옥수수 버섯 피자 햄버거 라면 김밥 아이스크림 케이크 도넛 사탕 떡볶이 계란후라이 우유 '
   + '자동차 버스 기차 비행기 배 자전거 로켓 헬리콥터 소방차 '
@@ -7047,63 +7484,162 @@ const qzHash = s => { let h = 5381; for (const c of qzNorm(s)) h = ((h * 33) ^ c
 const qzEnc = s => btoa(unescape(encodeURIComponent(s))).split('').reverse().join('');
 const qzDec = s => { try { return decodeURIComponent(escape(atob(String(s || '').split('').reverse().join('')))); } catch (e) { return ''; } };
 const QZ_COLORS = ['#222222', '#E8342A', '#F28C1F', '#F6C431', '#3CA64B', '#2B7BD6', '#8A4FC8', '#8B5A2B', '#FFFFFF'];
-const QZ_COL = 'galHere', QZ_DOC = 'quiz_' + QZ_ROOM, qzDrawDoc = r => 'quizd_' + QZ_ROOM + '_' + r;
-const QZ = { fired: {}, on: false, room: null, unsub: [], bc: null, draw: { n: 0, last: {} }, pend: [], tool: { c: 0, w: 6 }, stroke: null, timer: 0, flushT: 0, seen: {} };
+const QZ_COL = 'galHere', qzDocId = () => 'quiz_' + QZ.rid, qzDrawDoc = r => 'quizd_' + QZ.rid + '_' + r;
+const QZ = { rid: null, rooms: new Map(), fired: {}, on: false, room: null, unsub: [], bc: null, draw: { n: 0, last: {} }, pend: [], tool: { c: 0, w: 6 }, stroke: null, timer: 0, flushT: 0, seen: {} };
 
 /* ---------- 연결 ---------- */
 function qzDefault(round = 0) { return { state: 'lobby', round, turn: 0, order: [], players: {}, solved: {}, qday: galDay(), updatedAt: now() }; }
 /** 어제 방은 새로 시작해요(안 온 친구가 차례에 끼지 않게) */
-const qzFresh = r => (r && r.qday === galDay() ? r : qzDefault((r && r.round) || 0));
+const QZ_META = ['kind', 'name', 'ownerId', 'ownerName', 'createdAt'];
+const qzFresh = r => {
+  if (r && r.qday === galDay()) return r;
+  const x = qzDefault((r && r.round) || 0);
+  if (r) QZ_META.forEach(k => { if (r[k] !== undefined) x[k] = r[k]; });
+  return x;
+};
 function qzStart() {
   qzStop();
-  QZ.on = true; QZ.draw = { n: 0, last: {}, round: -1 }; QZ.room = null;
+  QZ.on = true; QZ.draw = { n: 0, last: {}, round: -1 }; QZ.room = null; QZ.rooms = new Map();
   if (DB.mode === 'firebase') {
-    const fs = DB.fs;
-    QZ.unsub.push(fs.onSnapshot(DB._ref(QZ_COL, QZ_DOC), s => qzOnRoom(s.exists() ? s.data() : qzDefault()), e => { console.warn('[그림 맞히기]', e); toast('그림 맞히기 연결 오류: ' + (e.code || e.message), 'err'); }));
+    const fs = DB.fs, q = fs.query(fs.collection(DB.db, QZ_COL), fs.where('kind', '==', 'qzroom'));
+    QZ.unsub.push(fs.onSnapshot(q, snap => {
+      snap.docChanges().forEach(ch => { if (ch.type === 'removed') QZ.rooms.delete(ch.doc.id); else QZ.rooms.set(ch.doc.id, ch.doc.data()); });
+      qzLobbyDraw();
+    }, e => { console.warn('[그림 맞히기 방]', e); toast('그림 맞히기 연결 오류: ' + (e.code || e.message), 'err'); }));
   } else {
     try { QZ.bc = new BroadcastChannel('a52quiz'); QZ.bc.onmessage = ev => qzLocalMsg(ev.data || {}); } catch (e) {}
-    qzOnRoom(qzLocalRoom());
+    qzLocalRooms();
   }
+  if (QZ.rid) qzEnter(QZ.rid, true);
   QZ.timer = setInterval(qzTick, 400);
   QZ.onHide = () => qzLeave(); window.addEventListener('pagehide', QZ.onHide);
 }
 function qzStop() {
   if (!QZ.on) return;
   QZ.on = false;
+  qwStop();
   qzLeave();
   QZ.unsub.forEach(f => f()); QZ.unsub = [];
+  if (QZ.roomUnsub) { QZ.roomUnsub(); QZ.roomUnsub = null; }
   if (QZ.drawUnsub) { QZ.drawUnsub(); QZ.drawUnsub = null; }
   QZ.bc?.close(); QZ.bc = null;
   clearInterval(QZ.timer); QZ.timer = 0; clearTimeout(QZ.flushT); QZ.flushT = 0;
   QZ.ro?.disconnect(); QZ.ro = null;
   if (QZ.onHide) window.removeEventListener('pagehide', QZ.onHide);
+  QZ.rid = null; QZ.room = null;
 }
-const qzLocalRoom = () => { try { return JSON.parse(LS.getItem('a52_quiz') || 'null') || qzDefault(); } catch (e) { return qzDefault(); } };
+/* ---------- 방: 만들기 · 들어가기 · 나가기 ---------- */
+function qzLocalRooms() {
+  QZ.rooms = new Map();
+  for (const k of LS.keys()) {
+    if (!/^a52_quiz_/.test(k)) continue;
+    try { const r = JSON.parse(LS.getItem(k)); if (r && r.kind === 'qzroom') QZ.rooms.set('quiz_' + k.slice(9), r); } catch (e) {}
+  }
+}
+/** 오늘 만든 방, 사람이 있는 방만 */
+function qzRoomList() {
+  return [...QZ.rooms.entries()].map(([id, r]) => ({ rid: id.replace(/^quiz_/, ''), r, n: qzActive(r).length }))
+    .filter(x => x.r.qday === galDay() && (x.n > 0 || now() - (x.r.createdAt || 0) < 60000))
+    .sort((a, b) => (b.r.createdAt || 0) - (a.r.createdAt || 0));
+}
+function qzEnter(rid, quiet) {
+  if (QZ.roomUnsub) { QZ.roomUnsub(); QZ.roomUnsub = null; }
+  if (QZ.drawUnsub) { QZ.drawUnsub(); QZ.drawUnsub = null; }
+  qwStop();
+  QZ.rid = rid; QZ.room = null; QZ.fired = {};
+  QZ.draw = { n: 0, last: {}, round: -1 };
+  if (!quiet && currentRoute() === 'quiz') renderPage();
+  qwStart();
+  if (DB.mode === 'firebase') {
+    let seen = false;
+    QZ.roomUnsub = DB.fs.onSnapshot(DB._ref(QZ_COL, qzDocId()), s => {
+      if (QZ.rid !== rid) return;
+      if (!s.exists()) { if (seen) { toast('방이 없어졌어요'); qzExit(true); } return; }
+      seen = true; qzOnRoom(s.data());
+    }, e => { console.warn('[그림 맞히기]', e); toast('그림 맞히기 연결 오류: ' + (e.code || e.message), 'err'); });
+  } else {
+    const r = qzLocalRoom();
+    if (!r) { qzExit(true); return; }
+    qzOnRoom(r);
+  }
+}
+async function qzExit(gone) {
+  qwStop();
+  if (!gone) await qzLeave();
+  if (QZ.roomUnsub) { QZ.roomUnsub(); QZ.roomUnsub = null; }
+  if (QZ.drawUnsub) { QZ.drawUnsub(); QZ.drawUnsub = null; }
+  QZ.rid = null; QZ.room = null;
+  if (currentRoute() === 'quiz') renderPage();
+}
+async function qzCreate(nm) {
+  const u = App.isAdmin ? { id: 'admin', name: '선생님' } : me(); if (!u) return;
+  const mine = qzRoomList().find(x => x.r.ownerId === u.id && x.n > 0);
+  if (mine) { qzEnter(mine.rid); return; }
+  const rid = uid('r');
+  const r = Object.assign(qzDefault(), { kind: 'qzroom', name: nm || `${u.name}의 방`, ownerId: u.id, ownerName: u.name, createdAt: now() });
+  if (!App.isAdmin) r.players[u.id] = { name: u.name, score: 0, at: now() };
+  if (DB.mode === 'firebase') await DB.fs.setDoc(DB._ref(QZ_COL, 'quiz_' + rid), clean(r));
+  else { LS.setItem('a52_quiz_' + rid, JSON.stringify(r)); QZ.rooms.set('quiz_' + rid, r); QZ.bc?.postMessage({ t: 'room', rid, r }); }
+  sfx('pop');
+  qzEnter(rid);
+}
+async function qzEnterJoin(rid) {
+  const x = QZ.rooms.get('quiz_' + rid);
+  const id = myId();
+  if (x && !App.isAdmin && qzActive(x).length >= QZ_MAX_IN && !(x.players || {})[id]) { toast('방이 꽉 찼어요', 'err'); return; }
+  qzEnter(rid);
+  if (!App.isAdmin) await qzJoin();
+}
+async function qzCloseRoom(rid) {
+  if (!(await ask('이 방을 없앨까요?', { ok: '없애기', danger: true }))) return;
+  if (DB.mode === 'firebase') await DB.fs.deleteDoc(DB._ref(QZ_COL, 'quiz_' + rid));
+  else { LS.removeItem('a52_quiz_' + rid); QZ.rooms.delete('quiz_' + rid); QZ.bc?.postMessage({ t: 'gone', rid }); }
+  if (QZ.rid === rid) qzExit(true); else qzLobbyDraw();
+}
+const qzLocalRoom = () => { try { return JSON.parse(LS.getItem('a52_quiz_' + QZ.rid) || 'null'); } catch (e) { return null; } };
 function qzLocalMsg(d) {
-  if (d.t === 'room') { const r = d.r || qzLocalRoom(); if (!QZ.room || (r.updatedAt || 0) >= (QZ.room.updatedAt || 0)) qzOnRoom(r); }
-  else if (d.t === 'draw' && d.round === QZ.room?.round) qzDrawChunks(d.s, true);
+  if (d.t === 'room' && d.rid) {
+    if (d.r) QZ.rooms.set('quiz_' + d.rid, d.r);
+    if (d.rid === QZ.rid) { const r = d.r || qzLocalRoom(); if (r && (!QZ.room || (r.updatedAt || 0) >= (QZ.room.updatedAt || 0))) qzOnRoom(r); }
+    else qzLobbyDraw();
+  } else if (d.t === 'gone' && d.rid) {
+    QZ.rooms.delete('quiz_' + d.rid);
+    if (d.rid === QZ.rid) { toast('방이 없어졌어요'); qzExit(true); } else qzLobbyDraw();
+  } else if (d.t === 'draw' && d.rid === QZ.rid && d.round === QZ.room?.round) qzDrawChunks(d.s, true);
+  else if (d.t === 'qp' && d.rid === QZ.rid && d.key !== qwDoc()) qwOther({ ...d.p, key: d.key });
+  else if (d.t === 'qhi' && d.rid === QZ.rid) qwSend(true);
+  else if (d.t === 'qbye' && d.rid === QZ.rid) QWS.others.delete(d.key);
 }
 /** 방 상태 바꾸기 — 여러 명이 동시에 눌러도 한 번만 적용돼요. fn(방)이 false를 돌려주면 그대로 둬요 */
 async function qzTx(fn) {
   if (DB.mode === 'firebase') {
-    const fs = DB.fs, ref = DB._ref(QZ_COL, QZ_DOC);
+    if (!QZ.rid) return false;
+    const fs = DB.fs, ref = DB._ref(QZ_COL, qzDocId());
     return fs.runTransaction(DB.db, async T => {
       const s = await T.get(ref);
-      const r = qzFresh(s.exists() ? s.data() : null);
-      if (fn(r) === false) return false;
+      if (!s.exists()) return false;
+      const r = qzFresh(s.data());
+      const res = fn(r);
+      if (res === false) return false;
+      if (res === 'delete') { T.delete(ref); return true; }
       r.qday = galDay();
       r.updatedAt = now();
       T.set(ref, clean(r));
       return true;
     });
   }
+  if (!QZ.rid) return false;
   // 다른 탭의 저장소는 조금 늦게 맞춰지니, 받은 것 중 더 새것을 써요
-  const ls = qzLocalRoom(), r = qzFresh(QZ.room && (QZ.room.updatedAt || 0) > (ls.updatedAt || 0) ? clean(QZ.room) : ls);
-  if (fn(r) === false) return false;
+  const ls = qzLocalRoom(); if (!ls) return false;
+  const rid = QZ.rid, r = qzFresh(QZ.room && (QZ.room.updatedAt || 0) > (ls.updatedAt || 0) ? clean(QZ.room) : ls);
+  const res = fn(r);
+  if (res === false) return false;
+  if (res === 'delete') { LS.removeItem('a52_quiz_' + rid); QZ.rooms.delete('quiz_' + rid); QZ.bc?.postMessage({ t: 'gone', rid }); return true; }
   r.qday = galDay();
   r.updatedAt = Math.max(now(), (r.updatedAt || 0) + 1);
-  LS.setItem('a52_quiz', JSON.stringify(r));
-  QZ.bc?.postMessage({ t: 'room', r });
+  LS.setItem('a52_quiz_' + rid, JSON.stringify(r));
+  QZ.rooms.set('quiz_' + rid, r);
+  QZ.bc?.postMessage({ t: 'room', rid, r });
   qzOnRoom(r);
   return true;
 }
@@ -7115,7 +7651,7 @@ function qzWatchDraw(round) {
   if (DB.mode === 'firebase') {
     QZ.drawUnsub = DB.fs.onSnapshot(DB._ref(QZ_COL, qzDrawDoc(round)), s => { if (s.exists()) qzDrawChunks(s.data().s || [], false); }, e => console.warn('[그림 선]', e));
   } else {
-    try { (JSON.parse(LS.getItem('a52_quizdraw_' + round) || '[]')).forEach(c => qzDrawChunks([c], true)); } catch (e) {}
+    try { (JSON.parse(LS.getItem('a52_quizdraw_' + QZ.rid + '_' + round) || '[]')).forEach(c => qzDrawChunks([c], true)); } catch (e) {}
   }
 }
 /* ---------- 그리는 사람: 선 보내기 ---------- */
@@ -7134,10 +7670,10 @@ async function qzFlush() {
     try { await DB.fs.updateDoc(DB._ref(QZ_COL, id), { s: DB.fs.arrayUnion(...list) }); }
     catch (e) { try { await DB.fs.setDoc(DB._ref(QZ_COL, id), { s: list, round: r.round }, { merge: true }); } catch (e2) { console.warn(e2); } }
   } else {
-    const key = 'a52_quizdraw_' + r.round;
+    const key = 'a52_quizdraw_' + QZ.rid + '_' + r.round;
     let all = []; try { all = JSON.parse(LS.getItem(key) || '[]'); } catch (e) {}
     LS.setItem(key, JSON.stringify(all.concat(list)));
-    QZ.bc?.postMessage({ t: 'draw', round: r.round, s: list });
+    QZ.bc?.postMessage({ t: 'draw', rid: QZ.rid, round: r.round, s: list });
   }
 }
 /* ---------- 방 상태가 바뀌었을 때 ---------- */
@@ -7145,6 +7681,7 @@ function qzOnRoom(r) {
   r = qzFresh(r);
   const prev = QZ.room;
   QZ.room = r;
+  if (QZ.rid) QZ.rooms.set('quiz_' + QZ.rid, r);
   if (!QZ.on) return;
   const id = myId(), p = r.players || {};
   // 이벤트: 정답 알림 · 소리 · 배지
@@ -7179,7 +7716,8 @@ const qzActive = r => Object.entries(r.players || {}).filter(([, v]) => !v.left)
 /* ---------- 차례 넘기기(시간 · 모두 맞힘) ---------- */
 function qzTick() {
   if (QZ.on && !$('.qz')) { qzStop(); return; }
-  const r = QZ.room; if (!QZ.on || !r) return;
+  if (QZ.on && !QZ.rid && DB.mode !== 'firebase' && (QZ.lt = (QZ.lt || 0) + 1) % 5 === 0) { qzLocalRooms(); qzLobbyDraw(); }
+  const r = QZ.room; if (!QZ.on || !r || !QZ.rid) return;
   const t = now(), id = myId();
   const host = r.drawerId === id || (r.order || [])[0] === id;
   const late = host ? 0 : 2500;   // 그리는 사람이 먼저 넘기고, 없으면 다른 친구가 대신
@@ -7226,7 +7764,7 @@ async function qzChoose(i, auto) {
     DB.fs.setDoc(DB._ref(QZ_COL, qzDrawDoc(r.round)), { s: [], round: r.round }).catch(() => {});
     if (r.round > 1) DB.fs.deleteDoc(DB._ref(QZ_COL, qzDrawDoc(r.round - 1))).catch(() => {});
   }
-  if (ok && DB.mode !== 'firebase') { LS.setItem('a52_quizdraw_' + r.round, '[]'); LS.removeItem('a52_quizdraw_' + (r.round - 1)); }
+  if (ok && DB.mode !== 'firebase') { LS.setItem('a52_quizdraw_' + QZ.rid + '_' + r.round, '[]'); LS.removeItem('a52_quizdraw_' + QZ.rid + '_' + (r.round - 1)); }
 }
 async function qzNext(round) {
   await qzTx(x => {
@@ -7254,6 +7792,7 @@ async function qzJoin() {
   await qzTx(x => {
     x.players = x.players || {};
     const old = x.players[u.id];
+    if ((!old || old.left) && qzActive(x).length >= QZ_MAX_IN) { toast('방이 꽉 찼어요', 'err'); return false; }
     x.players[u.id] = { name: u.name, score: old && !old.left ? old.score || 0 : 0, at: old?.at || now() };
   });
   sfx('pop');
@@ -7261,7 +7800,11 @@ async function qzJoin() {
 function qzLeave() {
   const id = myId(), r = QZ.room;
   if (!r || !r.players || !r.players[id] || App.isAdmin) return;
-  qzTx(x => { if (!x.players || !x.players[id]) return false; if (x.state === 'lobby' || x.state === 'end') delete x.players[id]; else x.players[id].left = true; }).catch(() => {});
+  return qzTx(x => {
+    if (!x.players || !x.players[id]) return false;
+    if (x.state === 'lobby' || x.state === 'end') delete x.players[id]; else x.players[id].left = true;
+    if (!qzActive(x).length) return 'delete';   // 마지막 사람이 나가면 방도 없어져요
+  }).catch(() => {});
 }
 async function qzReset() {
   if (!(await ask('지금 판을 끝내고 처음으로 돌아갈까요?', { ok: '끝내기', danger: true }))) return;
@@ -7333,6 +7876,236 @@ function qzStrokeSend() {
   s.sent = s.pts.length;
 }
 
+/* ---------- 방 안: 그림 양옆에서 걸어 다니기 · 채팅으로 맞히기 ----------
+ * 세계 1600×750(그림판 1000×750이 가운데). 양옆 300칸씩이 걸어 다니는 곳(타일 50).
+ * 내 자리·말은 galHere/qzp_<방>_<나> 문서 하나에(움직임은 멈춘 뒤 잠깐 기다렸다가).
+ */
+const QWW = 1600, QWH = 750, QT = 50, QCOLS = QWW / QT, QROWS = QWH / QT, QSIDE = 300;
+const qwFree = (x, y) => x >= 0 && y >= 0 && x < QCOLS && y < QROWS && (x * QT < QSIDE || x * QT >= QWW - QSIDE);
+const QWS = { on: false, me: null, others: new Map(), keys: new Set(), path: [], raf: 0, sent: '', timer: 0, hb: 0, lastChat: 0 };
+const qwDoc = () => 'qzp_' + QZ.rid + '_' + myId();
+function qwLook() {
+  const u = App.isAdmin ? { id: 'admin', soldCount: 15 } : me();
+  return gLook(u.id, App.isAdmin ? 4 : rankOf(u.soldCount || 0));
+}
+function qwStart() {
+  qwStop();
+  galAssets();
+  let x, y; do { x = Math.random() < 0.5 ? Math.floor(Math.random() * 6) : QCOLS - 1 - Math.floor(Math.random() * 6); y = 2 + Math.floor(Math.random() * (QROWS - 3)); } while (!qwFree(x, y));
+  Object.assign(QWS, { on: true, others: new Map(), keys: new Set(), path: [], sent: '', bubble: null, last: performance.now(),
+    me: { x, y, fx: x, fy: y, tx: x, ty: y, t: 1, step: 0, dir: 'down' } });
+  QWS.look = qwLook();
+  if (DB.mode === 'firebase') {
+    const fs = DB.fs, rid = QZ.rid;
+    QWS.unsub = fs.onSnapshot(fs.query(fs.collection(DB.db, QZ_COL), fs.where('qrid', '==', rid)), snap => {
+      snap.docChanges().forEach(ch => {
+        if (ch.doc.id === qwDoc()) return;
+        if (ch.type === 'removed') QWS.others.delete(ch.doc.id); else qwOther({ ...ch.doc.data(), key: ch.doc.id });
+      });
+    }, e => console.warn('[맞히기 친구]', e));
+  } else QZ.bc?.postMessage({ t: 'qhi', rid: QZ.rid });
+  qwSend(true);
+  QWS.hb = setInterval(() => qwSend(true), 45000);
+  QWS.onKey = e => qwKey(e, true); QWS.onKeyUp = e => qwKey(e, false);
+  window.addEventListener('keydown', QWS.onKey); window.addEventListener('keyup', QWS.onKeyUp);
+  QWS.raf = requestAnimationFrame(qwFrame);
+}
+function qwStop() {
+  if (!QWS.on) return;
+  QWS.on = false;
+  cancelAnimationFrame(QWS.raf); clearInterval(QWS.hb); clearTimeout(QWS.timer);
+  if (QWS.unsub) { QWS.unsub(); QWS.unsub = null; }
+  window.removeEventListener('keydown', QWS.onKey); window.removeEventListener('keyup', QWS.onKeyUp);
+  if (QZ.rid) {
+    if (DB.mode === 'firebase') DB.fs.deleteDoc(DB._ref(QZ_COL, qwDoc())).catch(() => {});
+    else QZ.bc?.postMessage({ t: 'qbye', rid: QZ.rid, key: qwDoc() });
+  }
+}
+function qwMe() {
+  const m = QWS.me, l = QWS.look;
+  return { qrid: QZ.rid, id: myId(), name: App.isAdmin ? '선생님' : (me()?.name || '친구'), sheet: l.sheet, c: l.c | 0, a: l.a | 0, rank: l.rank | 0,
+    x: m.tx, y: m.ty, dir: m.dir, msg: QWS.msg?.text || '', ok: !!QWS.msg?.ok, msgAt: QWS.msg?.at || 0, at: Date.now() };
+}
+function qwSend(force) {
+  if (!QWS.on || !QZ.rid) return;
+  const d = qwMe(), key = [d.x, d.y, d.dir, d.msgAt, d.sheet, d.c, d.a].join(',');
+  if (!force && key === QWS.sent) return;
+  QWS.sent = key;
+  if (DB.mode === 'firebase') DB.fs.setDoc(DB._ref(QZ_COL, qwDoc()), d).catch(e => console.warn(e));
+  else QZ.bc?.postMessage({ t: 'qp', rid: QZ.rid, key: qwDoc(), p: d });
+}
+function qwSoon() { clearTimeout(QWS.timer); QWS.timer = setTimeout(() => qwSend(false), 350); }
+function qwOther(d) {
+  if (!d || !d.key || (d.at && Date.now() - d.at > 150000)) return;
+  let o = QWS.others.get(d.key);
+  const x = Math.max(0, Math.min(QCOLS - 1, d.x | 0)), y = Math.max(0, Math.min(QROWS - 1, d.y | 0));
+  if (!o) { o = { x, y, fx: x, fy: y, tx: x, ty: y, t: 1, step: 0, dir: d.dir || 'down', gx: x, gy: y, msgAt: d.msgAt }; QWS.others.set(d.key, o); }
+  else if ((x * QT < QSIDE) !== (o.tx * QT < QSIDE)) Object.assign(o, { x, y, fx: x, fy: y, tx: x, ty: y, t: 1 });   // 반대편으로 건너가면 바로
+  o.gx = x; o.gy = y; o.wantDir = d.dir;
+  if (d.msgAt && d.msgAt !== o.msgAt && Date.now() - d.msgAt < 15000) {
+    o.bubble = { text: d.ok ? '정답!' : d.msg, ok: d.ok, at: Date.now() };
+    if (!d.ok && d.msg) qzFeed(`<b>${esc(d.name)}</b> ${esc(d.msg)}`, 'chat');
+  }
+  o.msgAt = d.msgAt;
+  Object.assign(o, { name: d.name || '친구', look: { sheet: d.sheet || 'kid1', rank: d.rank | 0, c: d.c | 0, a: d.a | 0 }, at: d.at || Date.now() });
+}
+function qwKey(e, down) {
+  if (!QWS.on || currentRoute() !== 'quiz') return;
+  if (MODALS.length) return;
+  const ae = document.activeElement;
+  if (/^(INPUT|TEXTAREA|SELECT)$/.test(ae?.tagName)) return;
+  const k = GKEY[e.key];
+  if (k) { e.preventDefault(); if (down) { QWS.keys.add(k); QWS.path = []; } else QWS.keys.delete(k); return; }
+  if (down && e.key === 'Enter') { e.preventDefault(); $('#qzIn')?.focus(); }
+}
+function qwStep(o, dt) {
+  if (o.t < 1) { o.t = Math.min(1, o.t + dt * 6); if (o.t >= 1) { o.x = o.tx; o.y = o.ty; o.step++; return true; } }
+  return false;
+}
+function qwUpdate(dt) {
+  const m = QWS.me;
+  if (qwStep(m, dt)) qwSoon();
+  if (m.t >= 1) {
+    let want = null;
+    for (const k of ['up', 'down', 'left', 'right']) if (QWS.keys.has(k)) want = k;
+    if (!want && QWS.path.length) { const [nx, ny] = QWS.path.shift(); want = nx > m.x ? 'right' : nx < m.x ? 'left' : ny > m.y ? 'down' : 'up'; }
+    if (want) {
+      m.dir = want;
+      const [dx, dy] = GDIR[want], nx = m.x + dx, ny = m.y + dy;
+      if (qwFree(nx, ny)) Object.assign(m, { fx: m.x, fy: m.y, tx: nx, ty: ny, t: 0 }); else { QWS.path = []; qwSoon(); }
+    }
+  }
+  QWS.others.forEach((o, key) => {
+    if (Date.now() - o.at > 150000) { QWS.others.delete(key); return; }
+    qwStep(o, dt);
+    if (o.t >= 1) {
+      if (o.x !== o.gx || o.y !== o.gy) {
+        const dx = Math.sign(o.gx - o.x), dy = Math.sign(o.gy - o.y), nx = o.x + (dx || 0), ny = dx ? o.y : o.y + dy;
+        o.dir = dx > 0 ? 'right' : dx < 0 ? 'left' : dy > 0 ? 'down' : 'up';
+        if (qwFree(nx, ny)) Object.assign(o, { fx: o.x, fy: o.y, tx: nx, ty: ny, t: 0 }); else Object.assign(o, { x: o.gx, y: o.gy, fx: o.gx, fy: o.gy, tx: o.gx, ty: o.gy });
+      } else if (o.wantDir) o.dir = o.wantDir;
+    }
+  });
+}
+/** 화면 위 세계 크기: 그림판과 같은 배율 */
+function qwBox() {
+  const st = $('.qzstage'); if (!st) return null;
+  const W = st.clientWidth, H = st.clientHeight, s = Math.min(W / QWW, H / QWH);
+  return { W, H, s, ox: (W - QWW * s) / 2, oy: (H - QWH * s) / 2 };
+}
+function qwFrame(t) {
+  if (!QWS.on) return;
+  QWS.raf = requestAnimationFrame(qwFrame);
+  const cv = $('#qzWorld'); if (!cv) return;
+  const dt = Math.min(0.1, (t - QWS.last) / 1000); QWS.last = t;
+  qwUpdate(dt);
+  const b = qwBox(); if (!b || !b.W) return;
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  if (cv.width !== Math.round(b.W * dpr) || cv.height !== Math.round(b.H * dpr)) { cv.width = Math.round(b.W * dpr); cv.height = Math.round(b.H * dpr); }
+  const g = cv.getContext('2d');
+  g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height);
+  g.setTransform(b.s * dpr, 0, 0, b.s * dpr, b.ox * dpr, b.oy * dpr);
+  g.imageSmoothingEnabled = false;
+  // 바닥(양옆 나무 마루)
+  if (!QWS.floor) QWS.floor = qwFloor();
+  g.drawImage(QWS.floor, 0, 0, QSIDE, QWH, 0, 0, QSIDE, QWH);
+  g.drawImage(QWS.floor, 0, 0, QSIDE, QWH, QWW - QSIDE, 0, QSIDE, QWH);
+  // 사람들(아래쪽이 앞에)
+  const list = [];
+  const pos = o => { const k = o.t < 1 ? o.t : 1; return [(o.fx + (o.tx - o.fx) * k) * QT, (o.fy + (o.ty - o.fy) * k) * QT]; };
+  QWS.others.forEach(o => list.push({ o, look: o.look, name: o.name, bubble: o.bubble }));
+  list.push({ o: QWS.me, look: QWS.look, name: App.isAdmin ? '선생님' : (me()?.name || ''), bubble: QWS.bubble, mine: true });
+  list.forEach(it => { [it.px, it.py] = pos(it.o); });
+  list.sort((a, c) => a.py - c.py).forEach(it => qwPerson(g, it));
+  // 이름·말풍선
+  const fs = 24;
+  list.forEach(it => {
+    const cx = it.px + QT / 2, top = it.py + QT - 80;
+    g.font = `${fs}px MapleB, Jua, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+    const w = g.measureText(it.name).width + 14;
+    g.fillStyle = it.mine ? 'rgba(46,92,196,.92)' : 'rgba(20,14,30,.78)'; g.fillRect(cx - w / 2, top - 32, w, 30);
+    g.fillStyle = '#FFF3D6'; g.fillText(it.name, cx, top - 16);
+    if (it.bubble && Date.now() - it.bubble.at < 6000) qwBubble(g, it.bubble, cx, top - 40);
+  });
+}
+function qwFloor() {
+  const c = document.createElement('canvas'); c.width = QSIDE; c.height = QWH;
+  const g = c.getContext('2d');
+  g.fillStyle = '#8A5A36'; g.fillRect(0, 0, QSIDE, QWH);
+  for (let y = 0; y < QWH; y += 25) {
+    const off = (y / 25) % 2 ? 0 : 60;
+    for (let x = -off; x < QSIDE; x += 120) {
+      g.fillStyle = ['#94643E', '#8A5A36', '#9B6A43', '#86563A'][((x + y) / 5 | 0) % 4];
+      g.fillRect(x + 1, y + 1, 118, 23);
+      g.fillStyle = 'rgba(0,0,0,.12)'; g.fillRect(x, y + 23, 120, 2);
+    }
+  }
+  g.fillStyle = 'rgba(255,255,255,.06)'; for (let i = 0; i < 160; i++) g.fillRect((i * 97) % QSIDE, (i * 53) % QWH, 6, 2);
+  return c;
+}
+function qwPerson(g, it) {
+  const o = it.o, im = gSheet(it.look), X = it.px + QT / 2, Y = it.py + QT;
+  g.fillStyle = 'rgba(20,10,4,.35)'; g.beginPath(); g.ellipse(X, Y - 3, 18, 6, 0, 0, Math.PI * 2); g.fill();
+  if (!im) return;
+  const cw = im.width / 4, ch = im.height / 4, k = 2.5, frame = o.t < 1 ? Math.floor((o.step + o.t) * 2) % 4 : 0;
+  g.drawImage(im, frame * cw, GROW[o.dir || 'down'] * ch, cw, ch, X - cw * k / 2, Y - ch * k, cw * k, ch * k);
+  const acc = GACC[it.look.a | 0];
+  if (acc) { g.fillStyle = '#000'; g.font = '22px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(acc, X + (o.dir === 'up' ? 0 : o.dir === 'left' ? -7 : o.dir === 'right' ? 7 : 11), Y - ch * k + 8); }
+}
+function qwBubble(g, b, x, y) {
+  const fs = 26, text = String(b.text).slice(0, 40);
+  g.font = `${fs}px MapleB, Jua, sans-serif`;
+  const w = Math.min(296, g.measureText(text).width + 26), h = 44;
+  g.fillStyle = b.ok ? '#DDF3C9' : '#FFFFFF'; g.strokeStyle = b.ok ? '#3C8A2E' : '#1E120B'; g.lineWidth = 3;
+  g.beginPath(); g.roundRect ? g.roundRect(x - w / 2, y - h, w, h, 8) : g.rect(x - w / 2, y - h, w, h); g.fill(); g.stroke();
+  g.beginPath(); g.moveTo(x - 6, y - 1); g.lineTo(x, y + 8); g.lineTo(x + 6, y - 1); g.closePath(); g.fill();
+  g.fillStyle = b.ok ? '#2E7A22' : '#2A1B12'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  let t = text; while (g.measureText(t).width > w - 18 && t.length > 1) t = t.slice(0, -1);
+  g.fillText(t === text ? t : t.slice(0, -1) + '…', x, y - h / 2 + 1);
+}
+/** 걷는 곳을 누르면 그 자리로 */
+function qwPointer(e) {
+  if (!QWS.on) return;
+  const b = qwBox(), cv = $('#qzWorld'); if (!b || !cv) return;
+  const r = cv.getBoundingClientRect();
+  const wx = (e.clientX - r.left - b.ox) / b.s, wy = (e.clientY - r.top - b.oy) / b.s;
+  const tx = Math.floor(wx / QT), ty = Math.floor(wy / QT);
+  if (!qwFree(tx, ty)) return;
+  document.activeElement?.blur?.();
+  const m = QWS.me;
+  if ((tx * QT < QSIDE) !== (m.x * QT < QSIDE)) { Object.assign(m, { x: tx, y: ty, fx: tx, fy: ty, tx, ty, t: 1 }); QWS.path = []; qwSend(false); return; }
+  const path = []; let x = m.x, y = m.y;
+  while (x !== tx) { x += Math.sign(tx - x); path.push([x, y]); }
+  while (y !== ty) { y += Math.sign(ty - y); path.push([x, y]); }
+  QWS.path = path;
+}
+/** 채팅: 답이 들어 있으면 정답, 아니면 말풍선 */
+async function qwChat(text) {
+  const r = QZ.room, id = myId();
+  text = galClean(text);
+  if (!text || !r) return;
+  if (!App.isAdmin && me()?.muted) { toast('선생님이 채팅을 잠시 막았어요', 'err'); return; }
+  if (S().chatOff && !App.isAdmin) { toast('지금은 채팅을 쉬는 시간이에요', 'err'); return; }
+  if (Date.now() - QWS.lastChat < 600) return;
+  QWS.lastChat = Date.now();
+  const word = r.state === 'draw' ? qzDec(r.w) : '';
+  const n = qzNorm(text), nw = qzNorm(word);
+  const toks = String(text).split(/[\s.,!?~'"]+/).map(qzNorm).filter(Boolean);
+  const hit = nw && ([...nw].length === 1 ? toks.some(t => t === nw || new RegExp('^' + nw + '(이|가|은|는|을|를|야|이야|요|이요|임|인가|인듯|맞지|지)$').test(t)) : n.includes(nw));
+  if (hit) {
+    const p = (r.players || {})[id], guesser = p && !p.left && r.drawerId !== id && !(r.solved || {})[id];
+    if (!guesser) { toast(r.drawerId === id ? '정답은 말하면 안 돼요' : '정답은 비밀이에요', 'err'); return; }
+    await qzGuess(word);
+    QWS.msg = { text: '', ok: true, at: Date.now() }; QWS.bubble = { text: '정답!', ok: true, at: Date.now() };
+    qwSend(true);
+    return;
+  }
+  QWS.msg = { text, ok: false, at: Date.now() }; QWS.bubble = { text, at: Date.now() };
+  qzFeed(`<b>${esc(App.isAdmin ? '선생님' : me()?.name || '')}</b> ${esc(text)}`, 'chat me');
+  sfx('tap');
+  qwSend(true);
+}
+
 /* ---------- 화면 ---------- */
 function qzFeed(html, cls = '') {
   const box = $('#qzFeed'); if (!box) return;
@@ -7357,29 +8130,65 @@ function qzTimerDraw() {
   }
 }
 function renderQuiz(v) {
+  if (!QZ.on) qzStart();
+  if (!QZ.rid) { renderQuizLobby(v); return; }
+  renderQuizRoom(v);
+}
+function renderQuizLobby(v) {
+  v.innerHTML = `<div class="qz qzlob"><section class="gpanel qzlist">
+      <div class="qzlhead"><h3>${ASSET_URL.qz_easel ? `<img src="${ASSET_URL.qz_easel}" alt="">` : ''}그림 맞히기</h3><span class="spacer"></span>
+        <input id="qzName" maxlength="14" placeholder="방 이름" autocomplete="off"><button class="gbtn y big" id="qzNew">방 만들기</button></div>
+      <div class="qzrooms" id="qzRooms"></div></section></div>`;
+  v.onclick = e => {
+    const t = e.target;
+    const x = t.closest('[data-qclose]'); if (x) { e.stopPropagation(); qzCloseRoom(x.dataset.qclose).catch(handleErr); return; }
+    if (t.closest('#qzNew')) { qzCreate(qzClean($('#qzName', v).value)).catch(handleErr); return; }
+    const r = t.closest('[data-qroom]'); if (r && !r.classList.contains('full')) qzEnterJoin(r.dataset.qroom).catch(handleErr);
+  };
+  $('#qzName', v).addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); $('#qzNew', v).click(); } });
+  qzLobbyDraw();
+}
+const qzClean = t => (typeof galClean === 'function' ? galClean(t) : String(t || '').trim()).slice(0, 14);
+function qzLobbyDraw() {
+  const el = $('#qzRooms'); if (!el || QZ.rid) return;
+  const list = qzRoomList(), id = myId();
+  el.innerHTML = list.length ? list.map(({ rid, r, n }) => {
+    const ps = qzActive(r).map(u => r.players[u].name), full = n >= QZ_MAX_IN && !ps.includes(id);
+    const play = r.state !== 'lobby' && r.state !== 'end';
+    return `<button class="qzroom ${full ? 'full' : ''}" data-qroom="${rid}" type="button">
+      <b>${esc(r.name || '그림 맞히기 방')}</b>
+      <span class="st"><i class="${full ? 'full' : play ? 'on' : ''}">${full ? '꽉 찼어요' : play ? '하는 중' : '기다리는 중'}</i>👤 ${n}/${QZ_MAX_IN}</span>
+      <small>${esc(ps.slice(0, 5).join(' · '))}${ps.length > 5 ? ' …' : ''}</small>
+      ${App.isAdmin || r.ownerId === id ? `<span class="x" data-qclose="${rid}" role="button" title="방 없애기">×</span>` : ''}</button>`;
+  }).join('') : '<div class="qzlempty">아직 방이 없어요</div>';
+}
+function renderQuizRoom(v) {
   v.innerHTML = `<div class="qz">
     <section class="gpanel qzmain">
-      <div class="qztop"><span class="qzround" id="qzRound"></span>${ASSET_URL.qz_clock ? `<img class="qzclk" src="${ASSET_URL.qz_clock}" alt="">` : ''}<div class="qztime" id="qzTime"><i></i><b id="qzSec"></b></div><span class="qzhint" id="qzHint"></span></div>
-      <div class="qzstage"><canvas id="qzCv" width="1000" height="750"></canvas><div class="qzover" id="qzOver"></div></div>
+      <div class="qztop"><button class="gbtn sm qzout" id="qzOut">← 나가기</button><span class="qzround" id="qzRound"></span>${ASSET_URL.qz_clock ? `<img class="qzclk" src="${ASSET_URL.qz_clock}" alt="">` : ''}<div class="qztime" id="qzTime"><i></i><b id="qzSec"></b></div><span class="qzhint" id="qzHint"></span></div>
+      <div class="qzstage"><canvas id="qzWorld"></canvas><canvas id="qzCv" width="1000" height="750"></canvas><div class="qzover" id="qzOver"></div></div>
       <div class="qztools" id="qzTools"></div>
     </section>
     <aside class="gpanel light qzside">
       <div class="qzplayers" id="qzPlayers"></div>
       <div class="qzfeed" id="qzFeed"></div>
-      <form class="qzguess" id="qzGuess" autocomplete="off"><input id="qzIn" maxlength="20" placeholder="정답은?" enterkeyhint="send"><button class="gbtn y" type="submit">맞히기</button></form>
+      <form class="qzguess" id="qzGuess" autocomplete="off"><input id="qzIn" maxlength="40" placeholder="" enterkeyhint="send"><button class="gbtn y" type="submit">보내기</button></form>
     </aside>
   </div>`;
   QZ.draw = { n: 0, last: {}, round: -1 };
   qzClearCanvas(); qzBindPen();
   qzFit(); try { QZ.ro?.disconnect(); QZ.ro = new ResizeObserver(() => qzFit()); QZ.ro.observe($('.qzstage', v)); } catch (e) {}
-  if (!QZ.on) qzStart(); else if (QZ.room) qzOnRoom(QZ.room);
+  if (QZ.room) qzOnRoom(QZ.room);
   const f = $('#qzGuess', v), inp = $('#qzIn', v);
   let ime = false;
   inp.addEventListener('compositionstart', () => (ime = true));
   inp.addEventListener('compositionend', () => (ime = false));
-  f.onsubmit = e => { e.preventDefault(); if (ime) return; const t = inp.value.trim(); if (!t) return; inp.value = ''; qzGuess(t).catch(handleErr); };
+  f.onsubmit = e => { e.preventDefault(); if (ime) return; const t = inp.value.trim(); if (!t) { inp.blur(); return; } inp.value = ''; qwChat(t).catch(handleErr); };
+  inp.addEventListener('keydown', e => { if (e.key === 'Escape') inp.blur(); });
+  $('#qzWorld', v).addEventListener('pointerdown', qwPointer);
   v.onclick = e => {
     const t = e.target;
+    if (t.closest('#qzOut')) { qzExit().catch(handleErr); return; }
     if (t.closest('#qzJoin')) { qzJoin().catch(handleErr); return; }
     if (t.closest('#qzBegin')) { qzBegin().catch(handleErr); return; }
     if (t.closest('#qzReset')) { qzReset().catch(handleErr); return; }
@@ -7392,13 +8201,15 @@ function renderQuiz(v) {
 }
 function qzFit() {
   const st = $('.qzstage'), cv = qzCanvas(); if (!st || !cv) return;
-  const port = matchMedia('(max-width:900px),(orientation:portrait)').matches;
-  const W = st.clientWidth, H = port ? W * 0.75 : st.clientHeight;
-  let w = W, h = W * 0.75; if (h > H) { h = H; w = H / 0.75; }
-  const ws = Math.floor(w) + 'px', hs = Math.floor(h) + 'px';
+  const b = qwBox(); if (!b) return;
+  const w = Math.floor(QW_CV() * b.s), h = Math.floor(QWH * b.s);
+  const ws = w + 'px', hs = h + 'px';
   if (cv.style.width !== ws) cv.style.width = ws;
   if (cv.style.height !== hs) cv.style.height = hs;
+  const ov = $('#qzOver');
+  if (ov) Object.assign(ov.style, { left: Math.round((b.W - w) / 2) + 'px', top: Math.round((b.H - h) / 2) + 'px', width: w + 'px', height: h + 'px', right: 'auto', bottom: 'auto' });
 }
+const QW_CV = () => QWW - QSIDE * 2;
 function qzRenderTools() {
   const el = $('#qzTools'); if (!el) return;
   const r = QZ.room, mine = r && r.state === 'draw' && r.drawerId === myId();
@@ -7408,10 +8219,10 @@ function qzRenderTools() {
     <span class="qzsep"></span><button class="gbtn sm" id="qzClear">다 지우기</button>` : '';
 }
 function qzRender() {
-  const r = QZ.room, v = $('.qz'); if (!r || !v) return;
+  const r = QZ.room, v = $('.qz'); if (!r || !v || !QZ.rid || !$('#qzPlayers')) return;
   const id = myId(), p = r.players || {}, joined = !!(p[id] && !p[id].left), act = qzActive(r);
   const rank = qzRank(r);
-  $('#qzRound').innerHTML = r.state === 'lobby' ? '그림 맞히기' : r.state === 'end' ? '끝!' : `${(r.turn || 0) + 1} / ${(r.order || []).length}`;
+  $('#qzRound').innerHTML = r.state === 'lobby' ? esc(r.name || '그림 맞히기') : r.state === 'end' ? '끝!' : `${(r.turn || 0) + 1} / ${(r.order || []).length}`;
   // 참가자
   $('#qzPlayers').innerHTML = `<div class="qzph">함께하는 친구 <b>${act.length}</b></div>` + (rank.length ? rank.map((pl, i) => {
     const solved = r.state !== 'lobby' && (r.solved || {})[pl.id];
@@ -7423,10 +8234,11 @@ function qzRender() {
   // 덮개(대기실 · 고르기 · 정답 공개 · 끝)
   const over = $('#qzOver');
   let html = '';
+  const boss = App.isAdmin || r.ownerId === id || !act.includes(r.ownerId);
   if (r.state === 'lobby') {
     html = `<div class="qzcard">${ASSET_URL.qz_easel ? `<img class="qzbig" src="${ASSET_URL.qz_easel}" alt="">` : ''}<h3>그림 맞히기</h3>
-      <div class="qzbtns">${App.isAdmin ? '' : joined ? '' : '<button class="gbtn y big" id="qzJoin">참가하기</button>'}${(joined || App.isAdmin) && act.length >= 2 ? '<button class="gbtn y big" id="qzBegin">시작!</button>' : ''}</div>
-      ${(joined || App.isAdmin) && act.length < 2 ? '<p class="qzwait">친구를 기다리는 중…</p>' : ''}</div>`;
+      <div class="qzbtns">${App.isAdmin ? '' : joined ? '' : '<button class="gbtn y big" id="qzJoin">참가하기</button>'}${(joined || App.isAdmin) && boss && act.length >= 2 ? '<button class="gbtn y big" id="qzBegin">시작!</button>' : ''}</div>
+      ${(joined || App.isAdmin) && (act.length < 2 || !boss) ? `<p class="qzwait">${act.length < 2 ? '친구를 기다리는 중…' : `${esc(r.ownerName || '방장')}이(가) 시작하길 기다리는 중…`}</p>` : ''}</div>`;
   } else if (r.state === 'pick') {
     html = r.drawerId === id
       ? `<div class="qzcard"><h3>무엇을 그릴까요?</h3><div class="qzpicks">${(r.choices || []).map((c, i) => `<button class="gbtn y big" data-qpick="${i}">${esc(qzDec(c))}</button>`).join('')}</div></div>`
@@ -7439,7 +8251,7 @@ function qzRender() {
     const top = rank.filter(x => !x.left).slice(0, 3);
     html = `<div class="qzcard end">${ASSET_URL.qz_crown ? `<img class="qzbig" src="${ASSET_URL.qz_crown}" alt="">` : ''}<h3>${top[0] ? `<b>${esc(top[0].name)}</b> 우승!` : '끝!'}</h3>
       <div class="qzpod">${top.map((x, i) => `<div class="pd p${i + 1}"><b>${esc(x.name)}</b><span>${x.score || 0}점</span><i>${i + 1}</i></div>`).join('')}</div>
-      <div class="qzbtns">${joined || App.isAdmin ? '<button class="gbtn y big" id="qzBegin">한 판 더!</button>' : '<button class="gbtn y big" id="qzJoin">참가하기</button>'}</div></div>`;
+      <div class="qzbtns">${joined || App.isAdmin ? (boss ? '<button class="gbtn y big" id="qzBegin">한 판 더!</button>' : '') : '<button class="gbtn y big" id="qzJoin">참가하기</button>'}</div></div>`;
   } else if (r.state === 'draw' && !joined && !App.isAdmin) {
     html = `<div class="qzcorner"><button class="gbtn y" id="qzJoin">나도 맞히기</button></div>`;
   }
@@ -7450,10 +8262,8 @@ function qzRender() {
   if (r.state === 'draw' && r.drawerId === id) { hint.innerHTML = `<span class="qzmy">${esc(qzDec(r.w))}</span>`; hint.dataset.h = ''; }
   else if (r.state !== 'draw') { hint.innerHTML = ''; hint.dataset.h = ''; }
   // 맞히기 칸
-  const g = $('#qzGuess'), can = r.state === 'draw' && joined && r.drawerId !== id && !(r.solved || {})[id];
-  g.classList.toggle('off', !can);
-  $('#qzIn').disabled = !can;
-  $('#qzIn').placeholder = r.state !== 'draw' ? '' : r.drawerId === id ? '내가 그리는 중' : (r.solved || {})[id] ? '맞혔어요!' : joined ? '정답은?' : '';
+  const can = r.state === 'draw' && joined && r.drawerId !== id && !(r.solved || {})[id];
+  $('#qzIn').placeholder = can ? '정답은?' : '';
   if (App.isAdmin && !$('#qzReset')) { const b = document.createElement('button'); b.className = 'gbtn sm'; b.id = 'qzReset'; b.textContent = '판 끝내기'; $('.qztop').appendChild(b); }
   qzRenderTools();
   qzTimerDraw();
