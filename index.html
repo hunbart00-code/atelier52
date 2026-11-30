@@ -2199,6 +2199,13 @@ body.game #view>.qz{flex:1 1 auto;min-height:0}
 .qzmain{display:flex;flex-direction:column;gap:8px;padding:10px;min-height:0}
 .qztop{display:flex;align-items:center;gap:10px;min-height:38px;color:#FFF7E6;font-family:'MapleB','Jua',var(--sans)}
 .qzround{flex:none;font-size:17px;text-shadow:0 2px 0 rgba(0,0,0,.4);min-width:64px}
+/* 로그인 기록 */
+.devlog .devrow{display:flex;align-items:flex-start;gap:12px;padding:10px 0;border-top:2px dashed rgba(42,28,20,.2)}
+.devlog .devid{flex:none;min-width:110px;font-family:'MapleB','Jua',var(--sans);font-size:15px;color:#7A6656;padding-top:6px}
+.devlog .devus{display:flex;flex-wrap:wrap;gap:6px}
+.devlog .devu{display:inline-flex;flex-direction:column;padding:5px 10px;background:#F1EBE3;border:3px solid #A79A8C;font-size:15px;color:#2A1C14;line-height:1.25}
+.devlog .devu small{font-size:12px;color:#7A6656}
+.devlog .devu.hit{background:#FFE9A8;border-color:#C2410C}
 .qzclk{width:30px;height:30px;flex:none;image-rendering:auto;margin-right:-4px}
 .qztime{position:relative;flex:1 1 auto;height:18px;background:#3A2A20;border:3px solid #2A1C14;box-shadow:inset 0 2px 0 rgba(0,0,0,.4);overflow:hidden;--p:0%}
 .qztime i{position:absolute;inset:0 auto 0 0;width:var(--p);background:linear-gradient(180deg,#9BE15D,#4FA83A);transition:width .4s linear}
@@ -3267,6 +3274,7 @@ async function boot() {
   LS.removeItem('a52_session');
   if (location.hash) history.replaceState(null, '', location.pathname + location.search);
   DB.onChange(onData);
+  setTimeout(() => devReport().catch(e => console.warn(e)), 3000);
   window.addEventListener('hashchange', () => renderAll());
   setInterval(tick, 1000);
   document.addEventListener('contextmenu', e => { if (e.target.closest('.art,.pc,.st,.post,img,canvas')) e.preventDefault(); });
@@ -3284,7 +3292,7 @@ async function enterAs(user, admin, silent = false, tname = '') {
   App.ui = freshUI();
   if (DB.mode === 'firebase') await DB.watch('printQueue', admin ? null : ['ownerUid', user.id]);
   snapshotSeen();
-  if (!admin) { setTimeout(checkRankUp, 600); maybeShowGuide(); retireOldSales(user.id); }
+  if (!admin) { devLogin(user.id); setTimeout(checkRankUp, 600); maybeShowGuide(); retireOldSales(user.id); }
   setTimeout(classCtl, 900);
 }
 /** 예전 '그림 팔기'로 걸어 둔 그림은 작업실로 되돌려요 (이제는 주문받아 그리는 것만 해요) */
@@ -5316,6 +5324,7 @@ function renderOffice(v) {
       <button data-otab="class" class="${ui.tab === 'class' ? 'on' : ''}">우리 반${S().lockOn ? '<span class="n hot">멈춤</span>' : ''}</button>
       <button data-otab="settle" class="${ui.tab === 'settle' ? 'on' : ''}">거래 · 인쇄비${pending.some(t => t.type === 'print') ? `<span class="n hot">${pending.filter(t => t.type === 'print').length}</span>` : ''}</button>
       <button data-otab="print" class="${ui.tab === 'print' ? 'on' : ''}">굿즈 인쇄${ready.length ? `<span class="n hot">${ready.length}</span>` : ''}</button>
+      <button data-otab="devs" class="${ui.tab === 'devs' ? 'on' : ''}">로그인 기록</button>
       <button data-otab="settings" class="${ui.tab === 'settings' ? 'on' : ''}">설정</button>
     </div>
     <div class="of-sum"><span>확인할 인쇄비 <b>${pending.filter(t => t.type === 'print').length}</b>건</span><span>친구끼리 주고받는 중 <b>${pending.filter(t => t.type !== 'print').length}</b>건</span><span>오늘 확인 <b>${settledToday.length}</b>건</span><span>열린 주문 <b>${DB.list('commissions').filter(c => c.status === 'open').length}</b>개</span></div>
@@ -5325,6 +5334,7 @@ function renderOffice(v) {
   if (ui.tab === 'class') renderClassCtl(body);
   else if (ui.tab === 'settle') renderSettle(body, txs);
   else if (ui.tab === 'print') renderPrintRoom(body, pq);
+  else if (ui.tab === 'devs') renderDevLog(body);
   else renderSettings(body);
   $$('[data-otab]', v).forEach(b => (b.onclick = () => { ui.tab = b.dataset.otab; renderPage(); }));
 }
@@ -6742,7 +6752,7 @@ function galMe() {
 }
 function galNetStart() {
   galNetStop();
-  GNET.others.clear(); GNET.chat = [];
+  GNET.others.clear(); GNET.chat = []; GNET.me = myId();
   if (DB.mode === 'firebase') {
     const fs = DB.fs;
     const q1 = fs.query(fs.collection(DB.db, 'galHere'), fs.where('day', '==', galDay()));
@@ -6768,7 +6778,8 @@ function galNetStart() {
   GNET.onHide = () => galNetBye(); window.addEventListener('pagehide', GNET.onHide);
 }
 function galNetBye() {
-  const id = myId();
+  const id = GNET.me || myId();   // 나가기를 누른 뒤에도 내 자리를 지워요
+  if (!id) return;
   if (DB.mode === 'firebase') DB.fs.deleteDoc(DB._ref('galHere', id)).catch(() => {});
   else GNET.bc?.postMessage({ t: 'bye', id });
 }
@@ -7448,6 +7459,71 @@ const badgeIc = k => ASSET_URL['bd_' + k] || '';
 const myBadges = u => (u && u.badges) || {};
 
 /** 배지 주기 — 이미 있는 건 건너뛰어요. keys는 하나 또는 여러 개 */
+/* ================= 크롬북(기기)별 로그인 기록 =================
+ * 기기마다 아이디(a52_dev)를 하나 정해 두고, 학생이 들어올 때 users/{id}.devs.<기기> = 시각 을 남겨요.
+ * 예전 기록: 이 기기 저장소에 남은 흔적(a52_rank_<학생>, a52_guide_<학생>)을 한 번 올려요(시각 모름 = 1).
+ * 선생님 화면 「로그인 기록」에서 한 크롬북에 여러 계정이 들어간 것을 볼 수 있어요.
+ */
+function devId() {
+  let d = LS.getItem('a52_dev');
+  if (!d) { d = 'd' + Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-3); try { LS.setItem('a52_dev', d); } catch (e) {} }
+  return d;
+}
+async function devMark(uidv, at) {
+  const d = devId();
+  if (DB.mode === 'firebase') await DB.fs.updateDoc(DB._ref('users', uidv), { ['devs.' + d]: at });
+  else { const u = DB.get('users', uidv); if (u) await DB.update('users', uidv, { devs: { ...(u.devs || {}), [d]: at } }); }
+}
+/** 로그인할 때 */
+function devLogin(uidv) { devMark(uidv, now()).catch(e => console.warn('기기 기록', e)); }
+/** 이 기기에 남은 예전 흔적 올리기 (한 번만) */
+async function devReport() {
+  let sent = {};
+  try { sent = JSON.parse(LS.getItem('a52_devsent') || '{}'); } catch (e) {}
+  const ids = new Set();
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i) || '';
+    const m = k.match(/^a52_(?:rank|guide)_(u_\w+)$/);
+    if (m) ids.add(m[1]);
+  }
+  const d = devId();
+  for (const id of ids) {
+    if (sent[id]) continue;
+    const u = DB.get('users', id);
+    if (!u) continue;
+    if (!(u.devs && u.devs[d])) { try { await devMark(id, 1); } catch (e) { console.warn(e); continue; } }
+    sent[id] = 1;
+  }
+  try { LS.setItem('a52_devsent', JSON.stringify(sent)); } catch (e) {}
+}
+
+/* ---------- 선생님: 로그인 기록 ---------- */
+function renderDevLog(body) {
+  const ui = App.ui.of;
+  const users = DB.list('users').filter(u => u.role !== 'admin');
+  const byDev = {};
+  users.forEach(u => Object.entries(u.devs || {}).forEach(([d, at]) => { (byDev[d] = byDev[d] || []).push({ u, at }); }));
+  const when = at => (at > 1 ? fmtDate(at) : '예전');
+  const q = (ui.devQ || '').trim();
+  let devs = Object.entries(byDev).map(([d, list]) => ({ d, list: list.sort((a, b) => (b.at || 0) - (a.at || 0)) }));
+  if (q) devs = devs.filter(x => x.list.some(e => e.u.name.includes(q)));
+  else devs = devs.filter(x => x.list.length > 1);
+  devs.sort((a, b) => b.list.length - a.list.length || (b.list[0].at || 0) - (a.list[0].at || 0));
+  const noDev = users.filter(u => !u.devs || !Object.keys(u.devs).length).length;
+  body.innerHTML = `<div class="card devlog">
+    <h3>크롬북별 로그인 기록</h3>
+    <div class="row" style="margin:6px 0 12px"><input class="input" id="devQ" placeholder="학생 이름" value="${esc(q)}" style="max-width:220px"><button class="btn" id="devGo">찾기</button>${q ? '<button class="btn ghost" id="devAll">여러 계정만 보기</button>' : ''}</div>
+    <div class="hint" style="margin-bottom:10px">${q ? `「${esc(q)}」 계정이 들어간 크롬북` : '한 크롬북에 두 계정 이상 들어간 것만 보여요'} · 기록이 아직 없는 학생 ${noDev}명 (크롬북에서 아틀리에를 한 번 열면 예전 흔적까지 올라와요)</div>
+    ${devs.length ? devs.map(x => `<div class="devrow"><span class="devid">크롬북 ${esc(x.d.slice(1, 5).toUpperCase())}</span>
+      <div class="devus">${x.list.map(e => `<span class="devu ${q && e.u.name.includes(q) ? 'hit' : ''}"><b>${esc(e.u.name)}</b><small>${when(e.at)}</small></span>`).join('')}</div></div>`).join('')
+      : '<div class="hint">아직 없어요.</div>'}
+  </div>`;
+  const go = () => { ui.devQ = $('#devQ', body).value; renderPage(); };
+  $('#devGo', body).onclick = go;
+  $('#devQ', body).onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) go(); };
+  const all = $('#devAll', body); if (all) all.onclick = () => { ui.devQ = ''; renderPage(); };
+}
+
 async function badgeGive(keys, quiet) {
   if (!App.user || App.isAdmin) return;
   const u = me(); if (!u) return;
